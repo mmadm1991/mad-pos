@@ -291,6 +291,12 @@
       transform: scale(0.98);
     }
 
+    .btn-action:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
     .menu-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -393,6 +399,11 @@
       transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
+    .order-modal-card.danger-modal {
+      border-color: var(--danger);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8), 0 0 35px rgba(239, 68, 68, 0.35);
+    }
+
     .order-modal-backdrop.show .order-modal-card {
       transform: scale(1);
     }
@@ -409,6 +420,12 @@
       justify-content: center;
       font-size: 2.2rem;
       filter: drop-shadow(0 0 12px var(--gold-glow));
+    }
+
+    .order-modal-icon.danger-icon {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.25), rgba(185, 28, 28, 0.25));
+      border-color: var(--danger);
+      filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.5));
     }
 
     .order-modal-title {
@@ -448,6 +465,12 @@
       cursor: pointer;
       box-shadow: 0 4px 14px var(--gold-glow);
       width: 100%;
+    }
+
+    .order-modal-btn.danger-btn {
+      background: linear-gradient(135deg, #f87171 0%, #ef4444 50%, #b91c1c 100%);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
     }
   </style>
 </head>
@@ -555,7 +578,7 @@
         <button class="btn-preset" onclick="setRechargeAmount(3000000)">۳,۰۰۰,۰۰۰</button>
       </div>
 
-      <button class="btn-action" onclick="submitRecharge()">
+      <button id="btnSubmitRecharge" class="btn-action" onclick="submitRecharge()">
         <span>⚡</span> ثبت اطلاعات و شارژ کیف پول
       </button>
     </section>
@@ -603,6 +626,20 @@
     </div>
   </div>
 
+  <!-- پاپ‌آپ ۴: اخطار اعتبار ناکافی یا صفر به مهمان -->
+  <div id="insufficientBalanceModal" class="order-modal-backdrop" onclick="closeModalOnBackdrop(event, 'insufficientBalanceModal')">
+    <div class="order-modal-card danger-modal" onclick="event.stopPropagation()">
+      <div class="order-modal-icon danger-icon">⚠️</div>
+      <h3 class="order-modal-title">اعتبار ناکافی است</h3>
+      <div class="order-modal-item" id="insufficientItemText">نوشیدنی</div>
+      <p class="order-modal-desc" id="insufficientBalanceDesc">
+        اعتبار کارت شما برای این سفارش کافی نیست.<br>
+        لطفاً ابتدا از بخش پایین، کارت خود را شارژ فرمایید. ✦
+      </p>
+      <button class="order-modal-btn danger-btn" onclick="hideSpecificModal('insufficientBalanceModal')">متوجه شدم</button>
+    </div>
+  </div>
+
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxhSd173cm4GPkkfENiXwtxEMAf49WEjEYj5Y-mEfhrzFTQgd38ufK2yHW9NimonhSang/exec";
 
@@ -614,6 +651,7 @@
     };
 
     let modalTimer = null;
+    let isRecharging = false; // پرچم جلوگیری از کلیک مکرر دکمه شارژ
 
     function openModalWithAutoClose(modalId) {
       if (modalTimer) clearTimeout(modalTimer);
@@ -622,7 +660,7 @@
         modal.classList.add("show");
         modalTimer = setTimeout(() => {
           modal.classList.remove("show");
-        }, 3200);
+        }, 3500);
       }
     }
 
@@ -638,7 +676,7 @@
       }
     }
 
-    // پاپ‌آپ سفارش
+    // پاپ‌آپ سفارش موفق
     function showOrderModal(productName) {
       const nameElem = document.getElementById("modalProductName");
       if (nameElem) nameElem.textContent = productName;
@@ -657,6 +695,17 @@
       const amountElem = document.getElementById("rechargeModalAmount");
       if (amountElem) amountElem.textContent = Number(amount).toLocaleString("fa-IR") + " تومان";
       openModalWithAutoClose("rechargeSuccessModal");
+    }
+
+    // پاپ‌آپ اعتبار ناکافی
+    function showInsufficientBalanceModal(productName, price, balance) {
+      const itemElem = document.getElementById("insufficientItemText");
+      const descElem = document.getElementById("insufficientBalanceDesc");
+      if (itemElem) itemElem.textContent = `${productName} (${Number(price).toLocaleString("fa-IR")} تومان)`;
+      if (descElem) {
+        descElem.innerHTML = `موجودی فعلی کارت شما: <b>${Number(balance).toLocaleString("fa-IR")} تومان</b> است.<br>لطفاً جهت ثبت سفارش، کارت خود را شارژ فرمایید. ✦`;
+      }
+      openModalWithAutoClose("insufficientBalanceModal");
     }
 
     function showToast(message, type = "info") {
@@ -768,10 +817,13 @@
     }
 
     async function submitRecharge() {
+      if (isRecharging) return; // جلوگیری کامل از کلیک چندباره همزمان
+
       const uid = activeCard.uid || document.getElementById("manualUidInput").value.trim();
       const name = document.getElementById("guestNameInput").value.trim();
       const phone = document.getElementById("guestPhoneInput").value.trim();
-      const amount = Number(document.getElementById("rechargeAmountInput").value);
+      const amountInput = document.getElementById("rechargeAmountInput");
+      const amount = Number(amountInput.value);
 
       if (!uid) {
         showToast("ابتدا باید یک کارت اسکن یا وارد شود.", "error");
@@ -782,6 +834,15 @@
         showToast("لطفاً مبلغ شارژ معتبری وارد نمایید.", "error");
         return;
       }
+
+      // ۱. قفل کردن دکمه و خالی کردن فوری باکس مبلغ
+      isRecharging = true;
+      const submitBtn = document.getElementById("btnSubmitRecharge");
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = "0.5";
+      }
+      amountInput.value = ""; // کادر بلافاصله خالی می‌شود تا کلیک تصادفی بعدی بدون مبلغ باشد
 
       // تشخیص اینکه آیا این کارت برای اولین بار ثبت می‌شود یا شارژ مجدد است
       const isFirstRegistration = (!activeCard.name || activeCard.name === "مهمان تشریفات ماد");
@@ -808,7 +869,6 @@
           activeCard.phone = res.data.phone || phone;
           activeCard.balance = res.data.newBalance;
           updateCardDisplay();
-          document.getElementById("rechargeAmountInput").value = "";
 
           // نمایش پاپ‌آپ متناسب با حالت ثبت اولیه یا شارژ مجدد
           if (isFirstRegistration) {
@@ -822,6 +882,13 @@
         }
       } catch (err) {
         showToast("خطا در برقراری ارتباط: " + err.message, "error");
+      } finally {
+        // بازگرداندن دکمه به حالت فعال
+        isRecharging = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.style.opacity = "1";
+        }
       }
     }
 
@@ -831,8 +898,10 @@
         return;
       }
 
+      // بررسی کسری یا صفر بودن اعتبار کارت و نمایش پاپ‌آپ اختصاصی
       if (activeCard.balance < price) {
-        showToast(`اعتبار ناکافی است! موجودی: ${activeCard.balance.toLocaleString("fa-IR")} | قیمت: ${price.toLocaleString("fa-IR")}`, "error");
+        showToast(`اعتبار ناکافی است! موجودی: ${activeCard.balance.toLocaleString("fa-IR")} تومان`, "error");
+        showInsufficientBalanceModal(productName, price, activeCard.balance);
         return;
       }
 
