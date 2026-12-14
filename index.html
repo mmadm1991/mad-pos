@@ -54,7 +54,7 @@
       gap: 16px;
     }
 
-    /* هدر با ابعاد دقیق، ضد باگ و بدون زوم */
+    /* هدر با استایل استاندارد جهت نمایش بی‌نقص و کامل لوگوی mad.webp */
     header {
       text-align: center;
       padding: 6px 0;
@@ -73,11 +73,11 @@
     }
 
     .logo-container img {
-      width: 120px;
-      height: 120px;
+      width: 130px;
+      height: 130px;
       object-fit: contain;
       display: block;
-      filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.3));
+      filter: drop-shadow(0 0 14px rgba(212, 175, 55, 0.25));
     }
 
     h1 {
@@ -267,7 +267,7 @@
       color: var(--gold-light);
     }
 
-    /* افزایش اعتبار */
+    /* پنل افزایش اعتبار سریع */
     .recharge-panel {
       display: flex;
       gap: 8px;
@@ -319,16 +319,16 @@
 <body>
 
   <div class="container">
-    <!-- هدر تشریفات ماد با نمایش کامل تمام نشان و بال‌ها -->
+    <!-- هدر تشریفات ماد با لود مستقیم mad.webp و نمایش کامل نشان -->
     <header>
       <div class="logo-container">
-        <img src="logo.webp" alt="Mad Ceremonies Logo">
+        <img src="mad.webp" alt="Mad Ceremonies Logo">
       </div>
       <h1>تشریفات ماد</h1>
       <div class="subtitle">Mad Ceremonies • POS Terminal</div>
     </header>
 
-    <!-- کارت اطلاعات مهمان -->
+    <!-- کارت اطلاعات مهمان و اعتبار -->
     <div class="glass-card">
       <div class="card-header-bar">
         <span class="guest-name" id="guest-name">کارت را اسکن کنید</span>
@@ -347,7 +347,7 @@
       <div id="status-box" style="margin-top: 12px;"></div>
     </div>
 
-    <!-- منوی نوشیدنی‌ها -->
+    <!-- منوی سفارش نوشیدنی (بار) -->
     <div class="glass-card">
       <div class="section-title">
         <span>سفارش نوشیدنی (ثبت کسر موجودی)</span>
@@ -355,11 +355,11 @@
       </div>
 
       <div class="products-grid" id="products-list">
-        <!-- آیتم‌ها به صورت خودکار پر می‌شوند -->
+        <!-- آیتم‌ها به صورت خودکار لود می‌شوند -->
       </div>
     </div>
 
-    <!-- افزایش اعتبار سریع -->
+    <!-- افزایش اعتبار کارت -->
     <div class="glass-card" style="padding: 14px 18px;">
       <div class="section-title" style="margin-bottom: 8px;">
         <span>افزایش اعتبار کارت</span>
@@ -384,6 +384,7 @@
     let nfcReader = null;
     let isScanning = false;
 
+    // نوشیدنی‌های پیش‌فرض در صورت تأخیر سرور
     const defaultProducts = [
       { id: "P1", name: "Beer", price: 250000, icon: "🍺" },
       { id: "P2", name: "Wine", price: 450000, icon: "🍷" },
