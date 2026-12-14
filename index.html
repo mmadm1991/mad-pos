@@ -54,7 +54,7 @@
       gap: 16px;
     }
 
-    /* هدر */
+    /* هدر و نمایش کامل لوگو */
     header {
       text-align: center;
       padding: 6px 0;
@@ -231,12 +231,6 @@
       transform: scale(0.98);
     }
 
-    .product-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-      border-color: transparent;
-    }
-
     .p-info {
       display: flex;
       align-items: center;
@@ -319,10 +313,10 @@
 <body>
 
   <div class="container">
-    <!-- هدر تشریفات ماد -->
+    <!-- هدر تشریفات ماد با تصویر mad.webp -->
     <header>
       <div class="logo-container">
-        <img src="mad.webp" alt="Mad Ceremonies Logo" onerror="this.style.display='none'">
+        <img src="mad.webp" alt="Mad Ceremonies Logo">
       </div>
       <h1>تشریفات ماد</h1>
       <div class="subtitle">Mad Ceremonies • POS Terminal</div>
@@ -347,15 +341,15 @@
       <div id="status-box" style="margin-top: 12px;"></div>
     </div>
 
-    <!-- منوی سفارش نوشیدنی (بار) - لود مستقیم از گوگل شیت -->
+    <!-- منوی سفارش نوشیدنی -->
     <div class="glass-card">
       <div class="section-title">
         <span>سفارش نوشیدنی (ثبت کسر موجودی)</span>
-        <span id="load-status" style="font-size: 0.75rem; color: var(--gold-primary);">در حال بارگذاری منو از شیت...</span>
+        <span id="load-status" style="font-size: 0.75rem; color: var(--gold-primary);">در حال بارگذاری منو...</span>
       </div>
 
       <div class="products-grid" id="products-list">
-        <!-- آیتم‌ها به صورت خودکار از شیت لود می‌شوند -->
+        <!-- آیتم‌ها بارگذاری می‌شوند -->
       </div>
     </div>
 
@@ -384,6 +378,13 @@
     let nfcReader = null;
     let isScanning = false;
 
+    // محصولات پیش‌فرض (پشتیبان) برای اینکه اگر شیت موقتاً پاسخ نداد صفحه خالی نماند
+    const fallbackProducts = [
+      { id: "P1", name: "Beer", price: 250000, icon: "🍺" },
+      { id: "P2", name: "Wine", price: 450000, icon: "🍷" },
+      { id: "P3", name: "Cocktail", price: 550000, icon: "🍸" }
+    ];
+
     function showStatus(msg, type = "wait") {
       const box = document.getElementById("status-box");
       box.className = "";
@@ -402,11 +403,6 @@
       const container = document.getElementById("products-list");
       container.innerHTML = "";
 
-      if (!items || items.length === 0) {
-        container.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding: 10px;">هیچ محصولی در شیت یافت نشد.</div>';
-        return;
-      }
-
       items.forEach(prod => {
         const btn = document.createElement("button");
         btn.className = "product-btn";
@@ -417,7 +413,6 @@
         if (lowerName.includes("beer")) icon = "🍺";
         else if (lowerName.includes("wine")) icon = "🍷";
         else if (lowerName.includes("cocktail")) icon = "🍸";
-        else if (lowerName.includes("water") || lowerName.includes("آب")) icon = "💧";
 
         btn.onclick = () => purchaseItem(prod.id, prod.name, prod.price);
 
@@ -436,21 +431,28 @@
       const statusLabel = document.getElementById("load-status");
       try {
         const response = await fetch(`${API_URL}?action=get_products&nocache=${Date.now()}`);
-        if (!response.ok) throw new Error("خطا در دریافت اطلاعات از سرور");
+        if (!response.ok) throw new Error("Network response error");
         
         const data = await response.json();
-        if (data.status === "success" && data.products) {
+        if (data.status === "success" && data.products && data.products.length > 0) {
           renderProducts(data.products);
-          statusLabel.textContent = "منو به‌روز است";
+          statusLabel.textContent = "متصل به شیت";
           statusLabel.style.color = "#2ecc71";
         } else {
-          statusLabel.textContent = "خطا در ساختار داده منو";
-          statusLabel.style.color = "var(--danger)";
+          // اگر ساختار متفاوت بود ولی داده وجود داشت
+          if (Array.isArray(data) && data.length > 0) {
+            renderProducts(data);
+            statusLabel.textContent = "متصل به شیت";
+            statusLabel.style.color = "#2ecc71";
+          } else {
+            throw new Error("Invalid format");
+          }
         }
       } catch (err) {
-        console.warn("خطا در بارگذاری منو:", err);
-        statusLabel.textContent = "خطا در اتصال به شیت";
-        statusLabel.style.color = "var(--danger)";
+        console.warn("استفاده از لیست پیش‌فرض به دلیل عدم پاسخ شیت:", err);
+        renderProducts(fallbackProducts);
+        statusLabel.textContent = "منوی آفلاین فعال است";
+        statusLabel.style.color = "var(--gold-primary)";
       }
     }
 
@@ -469,7 +471,7 @@
 
     async function onCardDetected(serialNumber) {
       currentCard.uid = serialNumber;
-      showStatus("کارت شناسایی شد: " + serialNumber + "<br>در حال استعلام اعتبار از گوگل شیت...", "wait");
+      showStatus("کارت شناسایی شد: " + serialNumber + "<br>در حال استعلام اعتبار...", "wait");
 
       const res = await sendRequest({
         action: "enroll",
@@ -499,7 +501,7 @@
         return;
       }
 
-      showStatus("در حال ثبت سفارش " + productName + " در شیت...", "wait");
+      showStatus("در حال ثبت سفارش " + productName + "...", "wait");
 
       const res = await sendRequest({
         action: "purchase",
@@ -514,7 +516,7 @@
         updateCardUI(currentCard.name, currentCard.uid, res.data.newBalance);
         showStatus("سفارش " + productName + " ثبت شد. موجودی جدید: " + Number(res.data.newBalance).toLocaleString("fa-IR") + " تومان", "ok");
       } else {
-        showStatus(res.message || "خطا در ثبت تراکنش خرید", "err");
+        showStatus(res.message || "خطا در پردازش خرید", "err");
       }
     }
 
@@ -532,7 +534,7 @@
         return;
       }
 
-      showStatus("در حال افزایش اعتبار در شیت...", "wait");
+      showStatus("در حال افزایش اعتبار...", "wait");
 
       const res = await sendRequest({
         action: "recharge",
@@ -567,20 +569,20 @@
       }
 
       try {
-        nfcReader = new NDEFReader();
-        await nfcReader.scan();
+        nfrReader = new NDEFReader();
+        await nfrReader.scan();
 
         isScanning = true;
         btn.classList.add("scanning");
         btn.querySelector("span").textContent = "اسکنر فعال است (کارت را نزدیک کنید)";
         showStatus("اسکنر آماده است. کارت تشریفات ماد را نزدیک پشت گوشی نگه دارید.", "wait");
 
-        nfcReader.onreading = (event) => {
+        nfrReader.onreading = (event) => {
           const serialNumber = event.serialNumber;
           onCardDetected(serialNumber);
         };
 
-        nfcReader.onreadingerror = () => {
+        nfrReader.onreadingerror = () => {
           showStatus("خطا در خواندن کارت NFC. کارت را مجدداً نزدیک کنید.", "err");
         };
 
