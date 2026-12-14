@@ -364,7 +364,7 @@
 
   <div class="pos-container">
     
-    <!-- هدر لوکس -->
+    <!-- ۱. هدر لوکس تشریفات ماد -->
     <header class="header-card">
       <div class="brand-emblem-text">MAD</div>
       <h1 class="brand-title">تشریفات ماد</h1>
@@ -373,7 +373,7 @@
 
     <div id="toastMessage" class="toast-msg"></div>
 
-    <!-- شناسایی کارت -->
+    <!-- ۲. باکس شناسایی و استعلام کارت مهمان -->
     <section class="section-card">
       <div class="section-header">
         <span>💳</span> شناسایی و استعلام کارت
@@ -410,7 +410,34 @@
       </div>
     </section>
 
-    <!-- شارژ اعتبار -->
+    <!-- ۳. باکس منوی بار و نوشیدنی‌ها (دقیقاً زیر استعلام کارت) -->
+    <section class="section-card">
+      <div class="section-header">
+        <span>🍸</span> منوی نوشیدنی و بار تشریفات ماد
+      </div>
+
+      <div class="menu-grid">
+        <div class="menu-card" onclick="purchaseItem('1', 'Beer', 300000)">
+          <div class="menu-sticker">🍺</div>
+          <div class="menu-name">Beer</div>
+          <div class="menu-price">۳۰۰,۰۰۰ ت</div>
+        </div>
+
+        <div class="menu-card" onclick="purchaseItem('2', 'Wine', 500000)">
+          <div class="menu-sticker">🍷</div>
+          <div class="menu-name">Wine</div>
+          <div class="menu-price">۵۰۰,۰۰۰ ت</div>
+        </div>
+
+        <div class="menu-card" onclick="purchaseItem('3', 'Cocktail', 400000)">
+          <div class="menu-sticker">🍸</div>
+          <div class="menu-name">Cocktail</div>
+          <div class="menu-price">۴۰۰,۰۰۰ ت</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ۴. باکس ثبت مشخصات و شارژ اعتبار (پایین‌ترین بخش) -->
     <section class="section-card">
       <div class="section-header">
         <span>✨</span> ثبت مشخصات و شارژ اعتبار
@@ -440,33 +467,6 @@
       <button class="btn-action" onclick="submitRecharge()">
         <span>⚡</span> ثبت اطلاعات و شارژ کیف پول
       </button>
-    </section>
-
-    <!-- منوی نوشیدنی‌ها (دقیق منطبق بر شیت Products شما) -->
-    <section class="section-card">
-      <div class="section-header">
-        <span>🍸</span> منوی نوشیدنی و بار تشریفات ماد
-      </div>
-
-      <div class="menu-grid">
-        <div class="menu-card" onclick="purchaseItem('1', 'Beer', 300000)">
-          <div class="menu-sticker">🍺</div>
-          <div class="menu-name">Beer</div>
-          <div class="menu-price">۳۰۰,۰۰۰ ت</div>
-        </div>
-
-        <div class="menu-card" onclick="purchaseItem('2', 'Wine', 500000)">
-          <div class="menu-sticker">🍷</div>
-          <div class="menu-name">Wine</div>
-          <div class="menu-price">۵۰۰,۰۰۰ ت</div>
-        </div>
-
-        <div class="menu-card" onclick="purchaseItem('3', 'Cocktail', 400000)">
-          <div class="menu-sticker">🍸</div>
-          <div class="menu-name">Cocktail</div>
-          <div class="menu-price">۴۰۰,۰۰۰ ت</div>
-        </div>
-      </div>
     </section>
 
   </div>
