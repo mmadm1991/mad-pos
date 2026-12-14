@@ -1,523 +1,515 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>تشریفات ماد | Mad Ceremonies • POS Terminal</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-base: #07080a;
-            --bg-card: #12141c;
-            --gold-primary: #d4af37;
-            --gold-light: #f3e5ab;
-            --gold-dark: #997d25;
-            --text-main: #f5f6f8;
-            --text-muted: #8b92a5;
-            --border-color: rgba(212, 175, 55, 0.3);
-            --radius-lg: 20px;
-            --radius-md: 14px;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>صندوق تشریفات ماد | Mad Ceremonies • POS</title>
+  
+  <!-- فونت وزیرمتن -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700;900&display=swap" rel="stylesheet">
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Vazirmatn', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
+  <style>
+    :root {
+      --bg-base: #0a0c10;
+      --bg-surface: #121620;
+      --bg-card: #181f2c;
+      --bg-input: #0f131a;
+      --gold-primary: #d4af37;
+      --gold-glow: rgba(212, 175, 55, 0.35);
+      --gold-gradient: linear-gradient(135deg, #e6c875 0%, #d4af37 50%, #aa8214 100%);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-color: rgba(212, 175, 55, 0.22);
+      --border-focus: #d4af37;
+      --danger: #ef4444;
+      --success: #10b981;
+    }
 
-        body {
-            background-color: var(--bg-base);
-            color: var(--text-main);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            padding: 16px 12px 40px;
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Vazirmatn', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        .container {
-            width: 100%;
-            max-width: 480px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+      min-height: 100vh;
+    }
 
-        /* هدر لوگو */
-        .brand-header {
-            text-align: center;
-            padding: 18px 16px;
-            background: linear-gradient(180deg, #181a24 0%, var(--bg-card) 100%);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-lg);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-        }
+    .pos-container {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
 
-        .logo-wrapper {
-            width: 100%;
-            max-width: 260px;
-            height: 90px;
-            margin: 0 auto 8px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
+    /* هدر با لوگوی بزرگ و باشکوه ماد */
+    .header-card {
+      background: linear-gradient(180deg, #161c28 0%, #10141d 100%);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      position: relative;
+      overflow: hidden;
+    }
 
-        .brand-logo {
-            max-width: 100%;
-            max-height: 100%;
-            object-fit: contain;
-            filter: drop-shadow(0 2px 10px rgba(212, 175, 55, 0.4));
-        }
+    .header-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 250px;
+      height: 120px;
+      background: radial-gradient(circle, var(--gold-glow) 0%, transparent 70%);
+      pointer-events: none;
+    }
 
-        .brand-title {
-            font-size: 1.25rem;
-            font-weight: 800;
-            color: var(--gold-primary);
-            letter-spacing: 0.5px;
-        }
+    .brand-logo-wrap {
+      width: 100%;
+      max-width: 190px;
+      height: 85px;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-        .brand-subtitle {
-            font-size: 0.72rem;
-            color: var(--text-muted);
-            letter-spacing: 2px;
-            margin-top: 3px;
-        }
+    .brand-logo {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 0 12px rgba(212, 175, 55, 0.45));
+    }
 
-        .card {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-lg);
-            padding: 16px;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
-        }
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--gold-primary);
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
+    }
 
-        .section-title {
-            font-size: 0.95rem;
-            font-weight: 700;
-            color: var(--gold-light);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 12px;
-            border-bottom: 1px solid rgba(255,255,255,0.08);
-            padding-bottom: 8px;
-        }
+    .brand-subtitle {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
 
-        .member-status-box {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: 10px;
-        }
+    /* کارت‌های اصلی */
+    .section-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
 
-        .status-item {
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            padding: 10px 12px;
-            border-radius: var(--radius-md);
-        }
+    .section-header {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--gold-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px dashed rgba(212, 175, 55, 0.2);
+      padding-bottom: 8px;
+    }
 
-        .status-label {
-            font-size: 0.72rem;
-            color: var(--text-muted);
-            margin-bottom: 4px;
-        }
+    /* دکمه اسکن NFC */
+    .btn-nfc-scan {
+      background: var(--gold-gradient);
+      color: #0b0e14;
+      border: none;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 18px var(--gold-glow);
+      transition: all 0.2s ease;
+    }
 
-        .status-value {
-            font-size: 0.95rem;
-            font-weight: 700;
-            color: #fff;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
+    .btn-nfc-scan:active {
+      transform: scale(0.98);
+      filter: brightness(0.9);
+    }
 
-        .status-value.gold {
-            color: var(--gold-primary);
-            font-size: 1.1rem;
-        }
+    .btn-nfc-scan.scanning {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #fff;
+      animation: pulse-border 1.5s infinite;
+    }
 
-        .btn-scan {
-            width: 100%;
-            background: linear-gradient(135deg, var(--gold-primary) 0%, var(--gold-dark) 100%);
-            color: #0b0c10;
-            border: none;
-            padding: 14px;
-            border-radius: var(--radius-md);
-            font-size: 1rem;
-            font-weight: 800;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
-        }
+    @keyframes pulse-border {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
+      70% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
 
-        .input-group {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            margin-bottom: 10px;
-        }
+    /* جعبه اطلاعات کاربر */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
 
-        .input-label {
-            font-size: 0.78rem;
-            color: var(--gold-light);
-            font-weight: 600;
-        }
+    .info-cell {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
 
-        .text-input {
-            width: 100%;
-            background: rgba(0, 0, 0, 0.4);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-md);
-            padding: 11px 14px;
-            color: #fff;
-            font-size: 0.9rem;
-            outline: none;
-        }
+    .info-cell.full-width {
+      grid-column: span 2;
+    }
 
-        .text-input:focus {
-            border-color: var(--gold-primary);
-        }
+    .info-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
 
-        .quick-amounts {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
-            margin-bottom: 10px;
-        }
+    .info-value {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
-        .btn-quick {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: var(--text-main);
-            border-radius: 8px;
-            padding: 8px;
-            font-size: 0.78rem;
-            font-weight: 600;
-            cursor: pointer;
-            text-align: center;
-        }
+    .balance-box {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, rgba(212, 175, 55, 0.02) 100%);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
 
-        .btn-action-primary {
-            width: 100%;
-            background: #191c26;
-            border: 1px solid var(--gold-primary);
-            color: var(--gold-light);
-            padding: 12px;
-            border-radius: var(--radius-md);
-            font-size: 0.92rem;
-            font-weight: 700;
-            cursor: pointer;
-        }
+    .balance-amount {
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: var(--gold-primary);
+      margin-top: 4px;
+    }
 
-        /* گرید محصولات با گرافیک و استیکر زیبا */
-        .products-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
-        }
+    /* فرم‌ها و اینپوت‌ها */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
 
-        .product-card {
-            background: linear-gradient(145deg, rgba(20, 23, 33, 0.8) 0%, rgba(10, 11, 15, 0.9) 100%);
-            border: 1px solid rgba(212, 175, 55, 0.2);
-            border-radius: var(--radius-md);
-            padding: 14px 12px;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            gap: 8px;
-            transition: all 0.2s ease;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-        }
+    .form-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
 
-        .product-card:active {
-            border-color: var(--gold-primary);
-            transform: scale(0.97);
-            background: rgba(212, 175, 55, 0.1);
-        }
+    .form-input {
+      background-color: var(--bg-input);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
 
-        .prod-icon {
-            font-size: 1.8rem;
-            margin-bottom: 2px;
-        }
+    .form-input:focus {
+      border-color: var(--border-focus);
+    }
 
-        .prod-title {
-            font-size: 0.95rem;
-            font-weight: 700;
-            color: #fff;
-        }
+    .amount-presets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
 
-        .prod-price {
-            font-size: 0.82rem;
-            color: var(--gold-primary);
-            font-weight: 600;
-        }
+    .btn-preset {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 8px;
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
 
-        .status-msg {
-            padding: 10px 14px;
-            border-radius: var(--radius-md);
-            font-size: 0.82rem;
-            display: none;
-            margin-top: 10px;
-        }
-        .status-msg.info { display: block; background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.3); color: #93c5fd; }
-        .status-msg.success { display: block; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); color: #6ee7b7; }
-        .status-msg.error { display: block; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: #fca5a5; }
+    .btn-preset:active {
+      background: var(--gold-primary);
+      color: #0b0e14;
+    }
 
-        .sim-box {
-            display: flex;
-            gap: 8px;
-            margin-top: 10px;
-        }
-    </style>
+    .btn-action {
+      background: var(--gold-gradient);
+      color: #0b0e14;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .btn-action:active {
+      transform: scale(0.98);
+      filter: brightness(0.9);
+    }
+
+    /* لیست منوی نوشیدنی‌ها و استیکرها */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .menu-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .menu-card:active {
+      transform: scale(0.96);
+      border-color: var(--gold-primary);
+    }
+
+    .menu-sticker {
+      font-size: 2.2rem;
+      margin-bottom: 6px;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4));
+    }
+
+    .menu-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .menu-price {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--gold-primary);
+    }
+
+    /* اعلان وضعیت */
+    .toast-msg {
+      background-color: #1e293b;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      display: none;
+      text-align: center;
+      border-left: 4px solid var(--gold-primary);
+    }
+
+    .toast-msg.error {
+      border-left-color: var(--danger);
+      color: #fca5a5;
+    }
+
+    .toast-msg.success {
+      border-left-color: var(--success);
+      color: #6ee7b7;
+    }
+
+    .manual-uid-wrap {
+      display: flex;
+      gap: 8px;
+    }
+  </style>
 </head>
 <body>
 
-<div class="container">
-    <header class="brand-header">
-        <div class="logo-wrapper">
-            <img src="mad.webp" alt="Mad Ceremonies Logo" class="brand-logo" onerror="this.style.display='none'">
-        </div>
-        <h1 class="brand-title">تشریفات ماد</h1>
-        <p class="brand-subtitle">MAD CEREMONIES • POS TERMINAL</p>
+  <div class="pos-container">
+    
+    <!-- کارت هدر با لوگوی تشریفات ماد -->
+    <header class="header-card">
+      <div class="brand-logo-wrap">
+        <img src="mad.webp" alt="Mad Ceremonies" class="brand-logo" onerror="this.style.display='none'">
+      </div>
+      <h1 class="brand-title">تشریفات ماد</h1>
+      <p class="brand-subtitle">MAD CEREMONIES • POS TERMINAL</p>
     </header>
 
-    <section class="card">
-        <h2 class="section-title">شناسایی و موجودی کارت</h2>
-        <button id="btnNfcScan" class="btn-scan" onclick="startNfcScan()">اسکن کارت مهمان (NFC)</button>
+    <!-- اعلان سیستم -->
+    <div id="toastMessage" class="toast-msg"></div>
 
-        <div class="member-status-box">
-            <div class="status-item">
-                <div class="status-label">کد کارت (UID)</div>
-                <div id="dispUid" class="status-value">-</div>
-            </div>
-            <div class="status-item">
-                <div class="status-label">نام مهمان</div>
-                <div id="dispName" class="status-value">-</div>
-            </div>
-            <div class="status-item" style="grid-column: span 2;">
-                <div class="status-label">اعتبار فعلی کیف پول</div>
-                <div id="dispBalance" class="status-value gold">۰ تومان</div>
-            </div>
-        </div>
-        <div id="scanStatus" class="status-msg"></div>
+    <!-- بخش شناسایی و اسکن کارت -->
+    <section class="section-card">
+      <div class="section-header">
+        <span>💳</span> شناسایی و استعلام کارت
+      </div>
 
-        <div class="sim-box">
-            <input type="text" id="simUid" class="text-input" placeholder="شناسه دستی کارت (تست)" style="font-size: 0.8rem; padding: 8px;">
-            <button class="btn-action-primary" style="width: auto; padding: 8px 12px; font-size: 0.8rem;" onclick="simulateCardScan()">استعلام</button>
+      <button id="btnNfcScan" class="btn-nfc-scan" onclick="startNfcScan()">
+        <span>📡</span>
+        <span id="nfcStatusText">اسکن کارت مهمان (NFC)</span>
+      </button>
+
+      <div class="info-grid">
+        <div class="info-cell">
+          <div class="info-label">کد کارت (UID)</div>
+          <div class="info-value" id="cardUidDisp">-</div>
         </div>
+        <div class="info-cell">
+          <div class="info-label">نام مهمان</div>
+          <div class="info-value" id="cardNameDisp">-</div>
+        </div>
+        <div class="info-cell full-width">
+          <div class="info-label">شماره تماس ثبت‌شده</div>
+          <div class="info-value" id="cardPhoneDisp">-</div>
+        </div>
+      </div>
+
+      <div class="balance-box">
+        <div class="info-label">اعتبار فعلی کیف پول</div>
+        <div class="balance-amount" id="cardBalanceDisp">۰ تومان</div>
+      </div>
+
+      <!-- استعلام دستی برای مرورگرهای فاقد NFC -->
+      <div class="manual-uid-wrap">
+        <input type="text" id="manualUidInput" class="form-input" placeholder="شناسه دستی کارت (تست)" style="flex:1;">
+        <button class="btn-preset" onclick="manualEnroll()">استعلام</button>
+      </div>
     </section>
 
-    <section class="card">
-        <h2 class="section-title">افزایش اعتبار و ثبت نام مهمان</h2>
-        <div class="input-group">
-            <label class="input-label" for="guestNameInput">نام و نام خانوادگی مهمان:</label>
-            <input type="text" id="guestNameInput" class="text-input" placeholder="مثال: سهراب مرادی">
-        </div>
-        <div class="input-group">
-            <label class="input-label" for="rechargeAmount">مبلغ افزایش اعتبار (تومان):</label>
-            <input type="number" id="rechargeAmount" class="text-input" placeholder="مثال: ۵۰۰,۰۰۰" inputmode="numeric">
-        </div>
-        <div class="quick-amounts">
-            <button class="btn-quick" onclick="setQuickAmount(200000)">۲۰۰,۰۰۰</button>
-            <button class="btn-quick" onclick="setQuickAmount(500000)">۵۰۰,۰۰۰</button>
-            <button class="btn-quick" onclick="setQuickAmount(1000000)">۱,۰۰۰,۰۰۰</button>
-        </div>
-        <button class="btn-action-primary" onclick="submitRecharge()">ثبت شارژ و ذخیره در شیت</button>
-        <div id="rechargeStatus" class="status-msg"></div>
+    <!-- بخش ثبت مشخصات و افزایش اعتبار -->
+    <section class="section-card">
+      <div class="section-header">
+        <span>✨</span> ثبت مشخصات و شارژ اعتبار
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">نام و نام خانوادگی مهمان:</label>
+        <input type="text" id="guestNameInput" class="form-input" placeholder="مثال: سهراب مرادی">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">شماره موبایل مهمان:</label>
+        <input type="tel" id="guestPhoneInput" class="form-input" placeholder="مثال: 09121234567" dir="ltr">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">مبلغ افزایش اعتبار (تومان):</label>
+        <input type="number" id="rechargeAmountInput" class="form-input" placeholder="مثال: ۵۰۰,۰۰۰">
+      </div>
+
+      <div class="amount-presets">
+        <button class="btn-preset" onclick="setRechargeAmount(200000)">۲۰۰,۰۰۰</button>
+        <button class="btn-preset" onclick="setRechargeAmount(500000)">۵۰۰,۰۰۰</button>
+        <button class="btn-preset" onclick="setRechargeAmount(1000000)">۱,۰۰۰,۰۰۰</button>
+      </div>
+
+      <button class="btn-action" onclick="submitRecharge()">
+        <span>⚡</span> ثبت اطلاعات و شارژ کیف پول
+      </button>
     </section>
 
-    <section class="card">
-        <h2 class="section-title">منوی تشریفات و سفارش</h2>
-        <div id="productsGrid" class="products-grid">
-            <div style="grid-column: span 2; text-align: center; color: var(--text-muted); padding: 12px; font-size: 0.85rem;">در حال بارگذاری منو...</div>
+    <!-- بخش سفارش نوشیدنی با استیکرهای گرافیکی -->
+    <section class="section-card">
+      <div class="section-header">
+        <span>🍸</span> منوی نوشیدنی و بار تشریفات ماد
+      </div>
+
+      <div class="menu-grid" id="menuGrid">
+        <!-- آیتم‌های پیش‌فرض بار با استیکرهای جذاب -->
+        <div class="menu-card" onclick="purchaseItem('P1', 'آبجو کینگ', 120000)">
+          <div class="menu-sticker">🍺</div>
+          <div class="menu-name">آبجو کینگ</div>
+          <div class="menu-price">۱۲۰,۰۰۰ ت</div>
         </div>
-        <div id="orderStatus" class="status-msg"></div>
+
+        <div class="menu-card" onclick="purchaseItem('P2', 'شراب شیراز ممتاز', 250000)">
+          <div class="menu-sticker">🍷</div>
+          <div class="menu-name">شراب شیراز</div>
+          <div class="menu-price">۲۵۰,۰۰۰ ت</div>
+        </div>
+
+        <div class="menu-card" onclick="purchaseItem('P3', 'کوکتل رویال ماد', 180000)">
+          <div class="menu-sticker">🍸</div>
+          <div class="menu-name">کوکتل رویال ماد</div>
+          <div class="menu-price">۱۸۰,۰۰۰ ت</div>
+        </div>
+
+        <div class="menu-card" onclick="purchaseItem('P4', 'شات ویسکی مخصوص', 220000)">
+          <div class="menu-sticker">🥃</div>
+          <div class="menu-name">شات ویسکی مخصوص</div>
+          <div class="menu-price">۲۲۰,۰۰۰ ت</div>
+        </div>
+      </div>
     </section>
-</div>
 
-<script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbwrnk_3dfyyUthxgml4D2n82cpepKx6X-33UjTA_Xb4IXKs2gj0Yj1xytWsU4_EGd6h4Q/exec";
+  </div>
 
-    let currentCard = { uid: null, name: null, balance: 0 };
+  <script>
+    // آدرس جدید وب‌اپلیکیشن گوگل اسکریپت
+    const API_URL = "https://script.google.com/macros/s/AKfycbxhSd173cm4GPkkfENiXwtxEMAf49WEjEYj5Y-mEfhrzFTQgd38ufK2yHW9NimonhSang/exec";
 
-    function formatToman(num) {
-        return Number(num || 0).toLocaleString('fa-IR') + ' تومان';
+    let activeCard = {
+      uid: "",
+      name: "",
+      phone: "",
+      balance: 0
+    };
+
+    // نقشه استیکرهای نوشیدنی بر اساس کلمات کلیدی نام محصول
+    function getBeverageSticker(name) {
+      const n = name.toLowerCase();
+      if (n.includes('آبجو') || n.includes('beer')) return '🍺';
+      if (n.includes('شراب') || n.includes('wine')) return '🍷';
+      if (n.includes('کوکتل') || n.includes('cocktail')) return '🍸';
+      if (n.includes('ویسکی') || n.includes('whiskey') || n.includes('شات')) return '🥃';
+      if (n.includes('شامپاین') || n.includes('champagne')) return '🍾';
+      if (n.includes('موکتیل') || n.includes('آبمیوه') || n.includes('juice')) return '🍹';
+      return '🥂';
     }
 
-    function showMsg(elemId, text, type) {
-        const el = document.getElementById(elemId);
-        if (!el) return;
-        el.className = 'status-msg ' + type;
-        el.innerText = text;
+    function showToast(message, type = "info") {
+      const toast = document.getElementById("toastMessage");
+      toast.textContent = message;
+      toast.className = `toast-msg ${type}`;
+      toast.style.display = "block";
+      setTimeout(() => {
+        toast.style.display = "none";
+      }, 4500);
     }
 
-    function updateCardUI(uid, name, balance) {
-        currentCard.uid = uid;
-        currentCard.name = name;
-        currentCard.balance = Number(balance) || 0;
-        document.getElementById('dispUid').innerText = uid || '-';
-        document.getElementById('dispName').innerText = name || 'مهمان تشریفات ماد';
-        document.getElementById('dispBalance').innerText = formatToman(balance);
-        if (name && name !== 'مهمان تشریفات ماد') {
-            document.getElementById('guestNameInput').value = name;
-        }
-    }
-
-    // تشخیص آیکون/استیکر زیبا بر اساس نام محصول
-    function getProductIcon(name) {
-        const n = String(name).toLowerCase();
-        if (n.includes('beer') || n.includes('جو')) return '🍺';
-        if (n.includes('wine') || n.includes('شراب')) return '🍷';
-        if (n.includes('cocktail') || n.includes('کوکتل')) return '🍸';
-        if (n.includes('coffee') || n.includes('قهوه')) return '☕';
-        return '🥂';
-    }
-
-    async function fetchProducts() {
-        const grid = document.getElementById('productsGrid');
-        try {
-            const res = await fetch(`${API_URL}?action=get_products`);
-            const json = await res.json();
-            if (json.status === 'success' && json.products && json.products.length > 0) {
-                grid.innerHTML = '';
-                json.products.forEach(p => {
-                    const card = document.createElement('div');
-                    card.className = 'product-card';
-                    card.onclick = () => purchaseProduct(p);
-                    card.innerHTML = `
-                        <div class="prod-icon">${getProductIcon(p.name)}</div>
-                        <div class="prod-title">${p.name}</div>
-                        <div class="prod-price">${formatToman(p.price)}</div>
-                    `;
-                    grid.appendChild(card);
-                });
-            } else {
-                grid.innerHTML = '<div style="grid-column: span 2; text-align: center; color: var(--text-muted);">محصولی یافت نشد.</div>';
-            }
-        } catch (err) {
-            grid.innerHTML = '<div style="grid-column: span 2; text-align: center; color: var(--danger);">خطا در دریافت منو.</div>';
-        }
-    }
-
-    async function queryCard(uid) {
-        showMsg('scanStatus', `در حال استعلام کارت...`, 'info');
-        try {
-            const res = await fetch(API_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ action: 'enroll', uid: uid })
-            });
-            const json = await res.json();
-            if (json.status === 'success' && json.data) {
-                updateCardUI(json.data.uid, json.data.name, json.data.balance);
-                showMsg('scanStatus', `کارت با موفقیت شناسایی شد.`, 'success');
-            } else {
-                showMsg('scanStatus', json.message || 'خطا در ثبت کارت.', 'error');
-            }
-        } catch (err) {
-            showMsg('scanStatus', 'عدم برقراری ارتباط.', 'error');
-        }
-    }
-
-    async function startNfcScan() {
-        if (!('NDEFReader' in window)) {
-            showMsg('scanStatus', 'مرورگر از NFC پشتیبانی نمی‌کند؛ از شبیه‌ساز پایین استفاده کنید.', 'error');
-            return;
-        }
-        try {
-            const ndef = new NDEFReader();
-            await ndef.scan();
-            showMsg('scanStatus', 'اسکنر آماده است؛ کارت را نزدیک کنید...', 'info');
-            ndef.onreading = event => { if (event.serialNumber) queryCard(event.serialNumber); };
-        } catch (err) {
-            showMsg('scanStatus', 'خطای دسترسی NFC: ' + err.message, 'error');
-        }
-    }
-
-    function simulateCardScan() {
-        const uid = document.getElementById('simUid').value.trim();
-        if (!uid) { alert('لطفاً کد کارت را وارد کنید.'); return; }
-        queryCard(uid);
-    }
-
-    function setQuickAmount(val) {
-        document.getElementById('rechargeAmount').value = val;
-    }
-
-    async function submitRecharge() {
-        if (!currentCard.uid) {
-            showMsg('rechargeStatus', 'ابتدا باید کارت اسکن شود.', 'error');
-            return;
-        }
-        const amount = Number(document.getElementById('rechargeAmount').value) || 0;
-        const guestName = document.getElementById('guestNameInput').value.trim();
-        if (amount <= 0 && guestName === "") {
-            showMsg('rechargeStatus', 'مبلغ شارژ یا نام مهمان را وارد کنید.', 'error');
-            return;
-        }
-        showMsg('rechargeStatus', 'در حال ثبت در پایگاه داده...', 'info');
-        try {
-            const res = await fetch(API_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ action: 'recharge', uid: currentCard.uid, amount: amount, name: guestName })
-            });
-            const json = await res.json();
-            if (json.status === 'success' && json.data) {
-                updateCardUI(json.data.uid, json.data.name, json.data.newBalance);
-                document.getElementById('rechargeAmount').value = '';
-                showMsg('rechargeStatus', `شارژ موفق. موجودی جدید: ${formatToman(json.data.newBalance)}`, 'success');
-            } else {
-                showMsg('rechargeStatus', json.message || 'خطا در افزایش اعتبار.', 'error');
-            }
-        } catch (err) {
-            showMsg('rechargeStatus', 'خطای ارتباط با سرور.', 'error');
-        }
-    }
-
-    async function purchaseProduct(product) {
-        if (!currentCard.uid) {
-            showMsg('orderStatus', 'ابتدا کارت مهمان را اسکن کنید.', 'error');
-            return;
-        }
-        if (currentCard.balance < product.price) {
-            showMsg('orderStatus', `موجودی ناکافی! موجودی: ${formatToman(currentCard.balance)}`, 'error');
-            return;
-        }
-        if (!confirm(`ثبت سفارش «${product.name}» به مبلغ ${formatToman(product.price)}؟`)) return;
-
-        showMsg('orderStatus', `در حال ثبت سفارش...`, 'info');
-        try {
-            const res = await fetch(API_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ action: 'purchase', uid: currentCard.uid, productId: product.id, productName: product.name, price: product.price })
-            });
-            const json = await res.json();
-            if (json.status === 'success' && json.data) {
-                updateCardUI(json.data.uid, json.data.name, json.data.newBalance);
-                showMsg('orderStatus', `سفارش «${product.name}» ثبت شد. باقیمانده: ${formatToman(json.data.newBalance)}`, 'success');
-            } else {
-                showMsg('orderStatus', json.message || 'خطا در سفارش.', 'error');
-            }
-        } catch (err) {
-            showMsg('orderStatus', 'خطای سرور.', 'error');
-        }
-    }
-
-    window.onload = () => { fetchProducts(); };
-</script>
-
-</body>
-</html>
+    function updateCardDisplay() {
+      document.getElementById("cardUidDisp").textContent = activeCard.uid || 
