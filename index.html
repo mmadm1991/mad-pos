@@ -359,7 +359,7 @@
       gap: 8px;
     }
 
-    /* مدال / پاپ‌آپ شیک ثبت موفق سفارش */
+    /* ساختار کلی مودال‌های پاپ‌آپ لوکس */
     .order-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -562,17 +562,44 @@
 
   </div>
 
-  <!-- پاپ‌آپ شیک تایید سفارش برای مهمان -->
-  <div id="orderSuccessModal" class="order-modal-backdrop" onclick="closeOrderModal(event)">
+  <!-- پاپ‌آپ ۱: ثبت موفق سفارش برای مهمان -->
+  <div id="orderSuccessModal" class="order-modal-backdrop" onclick="closeModalOnBackdrop(event, 'orderSuccessModal')">
     <div class="order-modal-card" onclick="event.stopPropagation()">
-      <div class="order-modal-icon">✨</div>
+      <div class="order-modal-icon">🍸</div>
       <h3 class="order-modal-title">سفارش شما ثبت شد</h3>
       <div class="order-modal-item" id="modalProductName">Wine</div>
       <p class="order-modal-desc">
         نوشیدنی شما در حال آماده‌سازی است.<br>
         لحظات خوشی را برای شما آرزومندیم. ✦
       </p>
-      <button class="order-modal-btn" onclick="hideOrderModal()">تأیید</button>
+      <button class="order-modal-btn" onclick="hideSpecificModal('orderSuccessModal')">تأیید</button>
+    </div>
+  </div>
+
+  <!-- پاپ‌آپ ۲: ثبت موفق مشخصات و شارژ اولیه کارت -->
+  <div id="initialRegisterModal" class="order-modal-backdrop" onclick="closeModalOnBackdrop(event, 'initialRegisterModal')">
+    <div class="order-modal-card" onclick="event.stopPropagation()">
+      <div class="order-modal-icon">👑</div>
+      <h3 class="order-modal-title">به تشریفات ماد خوش آمدید</h3>
+      <div class="order-modal-item" id="registerModalGuestName">سهراب مرادی</div>
+      <p class="order-modal-desc">
+        مشخصات شما با موفقیت در سیستم ثبت گردید و کارت اختصاصی شما فعال شد. ✦
+      </p>
+      <button class="order-modal-btn" onclick="hideSpecificModal('initialRegisterModal')">تأیید</button>
+    </div>
+  </div>
+
+  <!-- پاپ‌آپ ۳: افزایش اعتبار مجدد کارت -->
+  <div id="rechargeSuccessModal" class="order-modal-backdrop" onclick="closeModalOnBackdrop(event, 'rechargeSuccessModal')">
+    <div class="order-modal-card" onclick="event.stopPropagation()">
+      <div class="order-modal-icon">⚡</div>
+      <h3 class="order-modal-title">افزایش اعتبار موفق</h3>
+      <div class="order-modal-item" id="rechargeModalAmount">۱,۰۰۰,۰۰۰ تومان</div>
+      <p class="order-modal-desc">
+        مبلغ فوق با موفقیت به اعتبار کارت شما افزوده شد.<br>
+        از همراهی شما سپاسگزاریم. ✦
+      </p>
+      <button class="order-modal-btn" onclick="hideSpecificModal('rechargeSuccessModal')">تأیید</button>
     </div>
   </div>
 
@@ -588,29 +615,48 @@
 
     let modalTimer = null;
 
+    function openModalWithAutoClose(modalId) {
+      if (modalTimer) clearTimeout(modalTimer);
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.classList.add("show");
+        modalTimer = setTimeout(() => {
+          modal.classList.remove("show");
+        }, 3200);
+      }
+    }
+
+    function hideSpecificModal(modalId) {
+      if (modalTimer) clearTimeout(modalTimer);
+      const modal = document.getElementById(modalId);
+      if (modal) modal.classList.remove("show");
+    }
+
+    function closeModalOnBackdrop(e, modalId) {
+      if (e.target.id === modalId) {
+        hideSpecificModal(modalId);
+      }
+    }
+
+    // پاپ‌آپ سفارش
     function showOrderModal(productName) {
-      const modal = document.getElementById("orderSuccessModal");
       const nameElem = document.getElementById("modalProductName");
       if (nameElem) nameElem.textContent = productName;
-      modal.classList.add("show");
-
-      if (modalTimer) clearTimeout(modalTimer);
-      // بسته شدن خودکار بعد از ۳ ثانیه
-      modalTimer = setTimeout(() => {
-        hideOrderModal();
-      }, 3000);
+      openModalWithAutoClose("orderSuccessModal");
     }
 
-    function hideOrderModal() {
-      const modal = document.getElementById("orderSuccessModal");
-      modal.classList.remove("show");
-      if (modalTimer) clearTimeout(modalTimer);
+    // پاپ‌آپ ثبت اولیه مشخصات
+    function showInitialRegisterModal(guestName) {
+      const nameElem = document.getElementById("registerModalGuestName");
+      if (nameElem) nameElem.textContent = guestName || "مهمان گرامی";
+      openModalWithAutoClose("initialRegisterModal");
     }
 
-    function closeOrderModal(e) {
-      if (e.target.id === "orderSuccessModal") {
-        hideOrderModal();
-      }
+    // پاپ‌آپ شارژ مجدد
+    function showRechargeSuccessModal(amount) {
+      const amountElem = document.getElementById("rechargeModalAmount");
+      if (amountElem) amountElem.textContent = Number(amount).toLocaleString("fa-IR") + " تومان";
+      openModalWithAutoClose("rechargeSuccessModal");
     }
 
     function showToast(message, type = "info") {
@@ -737,6 +783,9 @@
         return;
       }
 
+      // تشخیص اینکه آیا این کارت برای اولین بار ثبت می‌شود یا شارژ مجدد است
+      const isFirstRegistration = (!activeCard.name || activeCard.name === "مهمان تشریفات ماد");
+
       showToast("در حال ثبت اطلاعات در شیت Members و Recharges...", "info");
 
       try {
@@ -760,7 +809,14 @@
           activeCard.balance = res.data.newBalance;
           updateCardDisplay();
           document.getElementById("rechargeAmountInput").value = "";
-          showToast(`شارژ با موفقیت ثبت شد. موجودی جدید: ${activeCard.balance.toLocaleString("fa-IR")} تومان`, "success");
+
+          // نمایش پاپ‌آپ متناسب با حالت ثبت اولیه یا شارژ مجدد
+          if (isFirstRegistration) {
+            showInitialRegisterModal(activeCard.name);
+          } else {
+            showRechargeSuccessModal(amount);
+          }
+
         } else {
           showToast(res.message || "خطا در انجام شارژ", "error");
         }
@@ -799,7 +855,7 @@
         if (res.status === "success") {
           activeCard.balance = res.data.newBalance;
           updateCardDisplay();
-          // نمایش پاپ‌آپ لوکس تایید سفارش به مهمان (بدون اعلام رقم کسر شده)
+          // نمایش پاپ‌آپ لوکس تایید سفارش به مهمان
           showOrderModal(productName);
         } else {
           showToast(res.message || "خطا در ثبت خرید", "error");
