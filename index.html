@@ -53,7 +53,7 @@
       gap: 18px;
     }
 
-    /* باکس هدر لوکس با طراحی متالیک طلایی و پرکننده کامل فضا */
+    /* هدر لوکس طلایی و مشکی */
     .header-card {
       background: radial-gradient(circle at 50% 40%, #1e2535 0%, #10141d 100%);
       border: 1px solid var(--border-color);
@@ -121,7 +121,6 @@
       opacity: 0.9;
     }
 
-    /* کارت‌های سیستم */
     .section-card {
       background-color: var(--bg-surface);
       border: 1px solid var(--border-color);
@@ -144,7 +143,6 @@
       padding-bottom: 8px;
     }
 
-    /* دکمه اسکن */
     .btn-nfc-scan {
       background: var(--gold-gradient);
       color: #0b0e14;
@@ -293,7 +291,6 @@
       transform: scale(0.98);
     }
 
-    /* گرید منوی نوشیدنی‌ها */
     .menu-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -311,7 +308,6 @@
       text-align: center;
       cursor: pointer;
       transition: all 0.2s ease;
-      position: relative;
     }
 
     .menu-card:active {
@@ -320,13 +316,13 @@
     }
 
     .menu-sticker {
-      font-size: 2.3rem;
+      font-size: 2.4rem;
       margin-bottom: 6px;
       filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5));
     }
 
     .menu-name {
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-weight: 700;
       color: var(--text-main);
       margin-bottom: 4px;
@@ -368,17 +364,16 @@
 
   <div class="pos-container">
     
-    <!-- باکس هدر لوکس طلایی و مشکی با پرکردن استاندارد فضا -->
+    <!-- هدر لوکس -->
     <header class="header-card">
       <div class="brand-emblem-text">MAD</div>
       <h1 class="brand-title">تشریفات ماد</h1>
       <p class="brand-subtitle">MAD CEREMONIES • POS TERMINAL</p>
     </header>
 
-    <!-- پیام سیستم -->
     <div id="toastMessage" class="toast-msg"></div>
 
-    <!-- بخش شناسایی کارت -->
+    <!-- شناسایی کارت -->
     <section class="section-card">
       <div class="section-header">
         <span>💳</span> شناسایی و استعلام کارت
@@ -415,7 +410,7 @@
       </div>
     </section>
 
-    <!-- بخش ثبت مشخصات و افزایش اعتبار -->
+    <!-- شارژ اعتبار -->
     <section class="section-card">
       <div class="section-header">
         <span>✨</span> ثبت مشخصات و شارژ اعتبار
@@ -447,15 +442,29 @@
       </button>
     </section>
 
-    <!-- بخش منوی نوشیدنی شیت تشریفات ماد -->
+    <!-- منوی نوشیدنی‌ها (دقیق منطبق بر شیت Products شما) -->
     <section class="section-card">
       <div class="section-header">
         <span>🍸</span> منوی نوشیدنی و بار تشریفات ماد
       </div>
 
-      <div class="menu-grid" id="menuGrid">
-        <div style="grid-column: span 2; text-align: center; color: var(--gold-light); padding: 15px;">
-          در حال همگام‌سازی مستقیم منو با شیت Products...
+      <div class="menu-grid">
+        <div class="menu-card" onclick="purchaseItem('1', 'Beer', 300000)">
+          <div class="menu-sticker">🍺</div>
+          <div class="menu-name">Beer</div>
+          <div class="menu-price">۳۰۰,۰۰۰ ت</div>
+        </div>
+
+        <div class="menu-card" onclick="purchaseItem('2', 'Wine', 500000)">
+          <div class="menu-sticker">🍷</div>
+          <div class="menu-name">Wine</div>
+          <div class="menu-price">۵۰۰,۰۰۰ ت</div>
+        </div>
+
+        <div class="menu-card" onclick="purchaseItem('3', 'Cocktail', 400000)">
+          <div class="menu-sticker">🍸</div>
+          <div class="menu-name">Cocktail</div>
+          <div class="menu-price">۴۰۰,۰۰۰ ت</div>
         </div>
       </div>
     </section>
@@ -471,17 +480,6 @@
       phone: "",
       balance: 0
     };
-
-    function getBeverageSticker(name) {
-      const n = (name || "").toLowerCase();
-      if (n.includes('آبجو') || n.includes('beer')) return '🍺';
-      if (n.includes('شراب') || n.includes('wine')) return '🍷';
-      if (n.includes('کوکتل') || n.includes('cocktail')) return '🍸';
-      if (n.includes('ویسکی') || n.includes('whiskey') || n.includes('شات')) return '🥃';
-      if (n.includes('شامپاین') || n.includes('champagne')) return '🍾';
-      if (n.includes('موکتیل') || n.includes('آبمیوه') || n.includes('juice') || n.includes('ردبول')) return '🍹';
-      return '🥂';
-    }
 
     function showToast(message, type = "info") {
       const toast = document.getElementById("toastMessage");
@@ -514,7 +512,6 @@
       document.getElementById("rechargeAmountInput").value = val;
     }
 
-    // استعلام کارت
     async function queryCard(uid) {
       showToast("در حال استعلام کارت از شیت...", "info");
       try {
@@ -543,7 +540,6 @@
       }
     }
 
-    // راه اندازی NFC یا باز کردن کادر سریع استعلام در کامپیوتر
     async function triggerNfcOrPrompt() {
       if (!("NDEFReader" in window)) {
         const promptUid = prompt("دستگاه شما سخت‌افزار اسکنر NFC ندارد.\nلطفاً شناسه کارت را دستی وارد کنید:");
@@ -593,7 +589,6 @@
       queryCard(val);
     }
 
-    // ثبت اطلاعات و افزایش موجودی
     async function submitRecharge() {
       const uid = activeCard.uid || document.getElementById("manualUidInput").value.trim();
       const name = document.getElementById("guestNameInput").value.trim();
@@ -627,7 +622,29 @@
 
         const res = await response.json();
         if (res.status === "success") {
-          ..........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................تبار ناکافی است! موجودی: ${activeCard.balance.toLocaleString("fa-IR")} | قیمت: ${price.toLocaleString("fa-IR")}`, "error");
+          activeCard.uid = res.data.uid;
+          activeCard.name = res.data.name;
+          activeCard.phone = res.data.phone || phone;
+          activeCard.balance = res.data.newBalance;
+          updateCardDisplay();
+          document.getElementById("rechargeAmountInput").value = "";
+          showToast(`شارژ با موفقیت ثبت شد. موجودی جدید: ${activeCard.balance.toLocaleString("fa-IR")} تومان`, "success");
+        } else {
+          showToast(res.message || "خطا در انجام شارژ", "error");
+        }
+      } catch (err) {
+        showToast("خطا در برقراری ارتباط: " + err.message, "error");
+      }
+    }
+
+    async function purchaseItem(productId, productName, price) {
+      if (!activeCard.uid) {
+        showToast("ابتدا کارت مهمان را اسکن کنید.", "error");
+        return;
+      }
+
+      if (activeCard.balance < price) {
+        showToast(`اعتبار ناکافی است! موجودی: ${activeCard.balance.toLocaleString("fa-IR")} | قیمت: ${price.toLocaleString("fa-IR")}`, "error");
         return;
       }
 
@@ -655,4 +672,9 @@
           showToast(res.message || "خطا در ثبت خرید", "error");
         }
       } catch (err) {
-        showToast("خطا در برقراری ارتباط با شیت: " + err.message, 
+        showToast("خطا در برقراری ارتباط با شیت: " + err.message, "error");
+      }
+    }
+  </script>
+</body>
+</html>
