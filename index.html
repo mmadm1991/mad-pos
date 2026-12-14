@@ -358,6 +358,97 @@
       display: flex;
       gap: 8px;
     }
+
+    /* مدال / پاپ‌آپ شیک ثبت موفق سفارش */
+    .order-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .order-modal-backdrop.show {
+      display: flex;
+      opacity: 1;
+    }
+
+    .order-modal-card {
+      background: radial-gradient(circle at 50% 20%, #1f273a 0%, #0d111a 100%);
+      border: 2px solid var(--gold-primary);
+      border-radius: 24px;
+      padding: 28px 20px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8), 0 0 35px var(--gold-glow);
+      transform: scale(0.9);
+      transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .order-modal-backdrop.show .order-modal-card {
+      transform: scale(1);
+    }
+
+    .order-modal-icon {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.25), rgba(16, 185, 129, 0.25));
+      border: 1.5px solid var(--gold-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      filter: drop-shadow(0 0 12px var(--gold-glow));
+    }
+
+    .order-modal-title {
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .order-modal-item {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--gold-light);
+      margin-bottom: 12px;
+      display: inline-block;
+      padding: 4px 14px;
+      background: rgba(212, 175, 55, 0.12);
+      border-radius: 20px;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+    }
+
+    .order-modal-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .order-modal-btn {
+      background: var(--gold-gradient);
+      color: #0b0e14;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 28px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px var(--gold-glow);
+      width: 100%;
+    }
   </style>
 </head>
 <body>
@@ -459,9 +550,9 @@
       </div>
 
       <div class="amount-presets">
+        <button class="btn-preset" onclick="setRechargeAmount(200000)">۲۰۰,۰۰۰</button>
+        <button class="btn-preset" onclick="setRechargeAmount(500000)">۵۰۰,۰۰۰</button>
         <button class="btn-preset" onclick="setRechargeAmount(1000000)">۱,۰۰۰,۰۰۰</button>
-        <button class="btn-preset" onclick="setRechargeAmount(2000000)">۲,۰۰۰,۰۰۰</button>
-        <button class="btn-preset" onclick="setRechargeAmount(3000000)">۳,۰۰۰,۰۰۰</button>
       </div>
 
       <button class="btn-action" onclick="submitRecharge()">
@@ -469,6 +560,20 @@
       </button>
     </section>
 
+  </div>
+
+  <!-- پاپ‌آپ شیک تایید سفارش برای مهمان -->
+  <div id="orderSuccessModal" class="order-modal-backdrop" onclick="closeOrderModal(event)">
+    <div class="order-modal-card" onclick="event.stopPropagation()">
+      <div class="order-modal-icon">✨</div>
+      <h3 class="order-modal-title">سفارش شما ثبت شد</h3>
+      <div class="order-modal-item" id="modalProductName">Wine</div>
+      <p class="order-modal-desc">
+        نوشیدنی شما در حال آماده‌سازی است.<br>
+        لحظات خوشی را برای شما آرزومندیم. ✦
+      </p>
+      <button class="order-modal-btn" onclick="hideOrderModal()">تأیید</button>
+    </div>
   </div>
 
   <script>
@@ -480,6 +585,33 @@
       phone: "",
       balance: 0
     };
+
+    let modalTimer = null;
+
+    function showOrderModal(productName) {
+      const modal = document.getElementById("orderSuccessModal");
+      const nameElem = document.getElementById("modalProductName");
+      if (nameElem) nameElem.textContent = productName;
+      modal.classList.add("show");
+
+      if (modalTimer) clearTimeout(modalTimer);
+      // بسته شدن خودکار بعد از ۳ ثانیه
+      modalTimer = setTimeout(() => {
+        hideOrderModal();
+      }, 3000);
+    }
+
+    function hideOrderModal() {
+      const modal = document.getElementById("orderSuccessModal");
+      modal.classList.remove("show");
+      if (modalTimer) clearTimeout(modalTimer);
+    }
+
+    function closeOrderModal(e) {
+      if (e.target.id === "orderSuccessModal") {
+        hideOrderModal();
+      }
+    }
 
     function showToast(message, type = "info") {
       const toast = document.getElementById("toastMessage");
@@ -667,7 +799,8 @@
         if (res.status === "success") {
           activeCard.balance = res.data.newBalance;
           updateCardDisplay();
-          showToast(`سفارش ${productName} ثبت شد. باقی‌مانده: ${activeCard.balance.toLocaleString("fa-IR")} تومان`, "success");
+          // نمایش پاپ‌آپ لوکس تایید سفارش به مهمان (بدون اعلام رقم کسر شده)
+          showOrderModal(productName);
         } else {
           showToast(res.message || "خطا در ثبت خرید", "error");
         }
