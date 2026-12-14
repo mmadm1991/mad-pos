@@ -261,38 +261,45 @@
       color: var(--gold-light);
     }
 
-    .recharge-panel {
+    .recharge-form {
       display: flex;
-      gap: 8px;
+      flex-direction: column;
+      gap: 10px;
       margin-top: 6px;
     }
 
     .recharge-input {
-      flex: 1;
+      width: 100%;
       background: rgba(0, 0, 0, 0.5);
       border: 1px solid rgba(212, 175, 55, 0.3);
       border-radius: 10px;
-      padding: 10px;
+      padding: 11px 14px;
       color: #fff;
       font-size: 0.95rem;
-      text-align: center;
       outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .recharge-input:focus {
+      border-color: var(--gold-primary);
+      box-shadow: 0 0 8px rgba(212, 175, 55, 0.25);
     }
 
     .recharge-btn {
-      background: rgba(212, 175, 55, 0.2);
-      border: 1px solid var(--gold-primary);
-      color: var(--gold-light);
-      padding: 0 16px;
+      background: var(--gold-gradient);
+      color: #000;
+      border: none;
+      padding: 12px;
       border-radius: 10px;
-      font-weight: 700;
+      font-size: 1rem;
+      font-weight: 800;
       cursor: pointer;
       transition: all 0.2s;
     }
 
     .recharge-btn:active {
-      background: var(--gold-primary);
-      color: #000;
+      transform: scale(0.98);
+      filter: brightness(0.9);
     }
 
     #status-box {
@@ -348,13 +355,14 @@
       </div>
     </div>
 
-    <div class="glass-card" style="padding: 14px 18px;">
+    <div class="glass-card" style="padding: 16px 18px;">
       <div class="section-title" style="margin-bottom: 8px;">
-        <span>افزایش اعتبار کارت</span>
+        <span>افزایش اعتبار و ثبت مشخصات مهمان</span>
       </div>
-      <div class="recharge-panel">
-        <input type="number" id="recharge-amt" class="recharge-input" placeholder="مبلغ (تومان) مثلاً ۵۰۰۰۰۰" step="10000">
-        <button class="recharge-btn" onclick="submitRecharge()">شارژ</button>
+      <div class="recharge-form">
+        <input type="text" id="guest-name-input" class="recharge-input" placeholder="نام و نام خانوادگی مهمان (اختیاری)">
+        <input type="number" id="recharge-amt" class="recharge-input" placeholder="مبلغ شارژ (تومان) مثلاً ۵۰۰۰۰۰" step="10000">
+        <button class="recharge-btn" onclick="submitRecharge()">ثبت مشخصات و شارژ اعتبار</button>
       </div>
     </div>
   </div>
@@ -384,6 +392,11 @@
       document.getElementById("guest-name").textContent = name || "مهمان تشریفات ماد";
       document.getElementById("card-uid").textContent = uid ? "UID: " + uid : "UID: ----";
       document.getElementById("guest-balance").textContent = Number(balance || 0).toLocaleString("fa-IR");
+      
+      const nameInput = document.getElementById("guest-name-input");
+      if (name && name !== "مهمان تشریفات ماد" && name !== "کارت را اسکن کنید") {
+        nameInput.value = name;
+      }
     }
 
     function renderProducts(items) {
@@ -468,7 +481,7 @@
         currentCard.status = res.data.status;
 
         updateCardUI(res.data.name, serialNumber, res.data.balance);
-        showStatus("خوش آمدید " + res.data.name + " | موجودی: " + Number(res.data.balance).toLocaleString("fa-IR") + " تومان", "ok");
+        showStatus("کارت آماده است | دارنده: " + (res.data.name || "مهمان تشریفات ماد") + " | موجودی: " + Number(res.data.balance).toLocaleString("fa-IR") + " تومان", "ok");
       } else {
         showStatus(res.message || "خطا در استعلام کارت", "err");
       }
@@ -505,34 +518,44 @@
     }
 
     async function submitRecharge() {
-      const input = document.getElementById("recharge-amt");
-      const amount = Number(input.value);
+      const amtInput = document.getElementById("recharge-amt");
+      const nameInput = document.getElementById("guest-name-input");
+      const amount = Number(amtInput.value) || 0;
+      const guestName = nameInput.value.trim();
 
       if (!currentCard.uid) {
         showStatus("ابتدا کارت را اسکن کنید!", "err");
         return;
       }
 
-      if (!amount || amount <= 0) {
-        showStatus("مبلغ معتبر برای شارژ وارد کنید.", "err");
+      if (amount <= 0 && !guestName) {
+        showStatus("لطفاً مبلغ شارژ یا نام مهمان را وارد کنید.", "err");
         return;
       }
 
-      showStatus("در حال افزایش اعتبار...", "wait");
+      showStatus("در حال ارسال و ثبت اطلاعات به سرور...", "wait");
 
       const res = await sendRequest({
         action: "recharge",
         uid: currentCard.uid,
-        amount: amount
+        amount: amount,
+        name: guestName
       });
 
       if (res.status === "success") {
         currentCard.balance = res.data.newBalance;
+        if (guestName) currentCard.name = guestName;
+        
         updateCardUI(currentCard.name, currentCard.uid, res.data.newBalance);
-        showStatus("شارژ با موفقیت انجام شد. اعتبار جدید: " + Number(res.data.newBalance).toLocaleString("fa-IR") + " تومان", "ok");
-        input.value = "";
+        
+        let successMsg = "عملیات با موفقیت انجام شد.";
+        if (guestName) successMsg += "<br>نام مهمان: " + guestName;
+        if (amount > 0) successMsg += "<br>اعتبار جدید: " + Number(res.data.newBalance).toLocaleString("fa-IR") + " تومان";
+        
+        showStatus(successMsg, "ok");
+        amtInput.value = "";
       } else {
-        showStatus(res.message || "خطا در انجام شارژ", "err");
+        showStatus(res.message || "خطا در ثبت اطلاعات و شارژ", "err");
       }
     }
 
