@@ -658,7 +658,8 @@
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbxhSd173cm4GPkkfENiXwtxEMAf49WEjEYj5Y-mEfhrzFTQgd38ufK2yHW9NimonhSang/exec";
+    // لینک جدید و به‌روزرسانی‌شده دیپلوی شما
+    const API_URL = "https://script.google.com/macros/s/AKfycbxtMkbItw9cpltyfsCOSJ2-4MVVTOMYrKejC5MJoJ0zWokVAND08vcFSJJCQgwdq5G9Wg/exec";
 
     let activeCard = {
       uid: "",
@@ -776,7 +777,6 @@
             const pName = prod.name;
             const pPrice = Number(prod.price);
             
-            // تعیین استیکر یا تایپوگرافی اختصاصی بر اساس نام محصول
             let visualHtml = '';
             if (pName.toLowerCase() === 'beer') {
               visualHtml = '<div class="menu-sticker">🍺</div>';
@@ -804,7 +804,6 @@
           container.innerHTML = '<div class="menu-card" style="grid-column: span 2; padding: 20px; color: var(--danger);">خطا در دریافت محصولات از شیت</div>';
         }
       } catch (err) {
-        // در صورت عدم تعریف اکشن getProducts در سمت سرور یا خطا، حالت پیش‌فرضِ ثابت با ۴ آیتم نمایش داده می‌شود تا اخلالی ایجاد نشود
         container.innerHTML = `
           <div class="menu-card" onclick="purchaseItem('1', 'Beer', 300000)">
             <div class="menu-sticker">🍺</div>
