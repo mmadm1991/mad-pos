@@ -139,12 +139,12 @@
             justify-content: center;
         }
 
-        /* استایل اختصاصی تایپوگرافی Gin */
+        /* تایپوگرافی لوکس و کلاسیک Gin */
         .gin-typography {
             font-family: 'Times New Roman', Times, serif, Tahoma;
-            font-size: 1.4rem;
+            font-size: 1.3rem;
             font-weight: 900;
-            letter-spacing: 3px;
+            letter-spacing: 2px;
             color: var(--gold-primary);
             text-transform: uppercase;
             height: 36px;
@@ -289,13 +289,13 @@
             <p>Mad Ceremonies • POS Terminal</p>
         </div>
 
-        <!-- بخش شناسایی و اسکن کارت (کاملاً استاندارد و دستی) -->
+        <!-- بخش شناسایی و اسکن کارت -->
         <div class="scanner-section">
             <button class="btn" onclick="scanCard()">اسکن کارت NFC</button>
             <div id="cardStatus" class="card-info">کارتی اسکن نشده است</div>
         </div>
 
-        <!-- منوی نوشیدنی‌ها (۴ آیتم با تایپوگرافی اختصاصی Gin) -->
+        <!-- منوی نوشیدنی‌ها (۴ آیتم شامل Gin با تایپوگرافی) -->
         <div class="menu-title">منوی بار اختصاصی</div>
         <div class="menu-grid">
             <div class="menu-card" onclick="purchaseItem('1', 'Beer', 300000)">
@@ -313,7 +313,7 @@
                 <div class="menu-name">Cocktail</div>
                 <div class="menu-price">۴۰۰,۰۰۰ ت</div>
             </div>
-            <!-- آیتم Gin با تایپوگرافی کلاسیک و لوکس -->
+            <!-- آیتم Gin با تایپوگرافی کلاسیک -->
             <div class="menu-card" onclick="purchaseItem('4', 'Gin', 450000)">
                 <div class="gin-typography">GIN</div>
                 <div class="menu-name">Gin</div>
@@ -361,7 +361,7 @@
         let currentCardUID = "";
         let isRecharging = false;
 
-        // اسکن کارت NFC (فقط با کلیک کاربر روی دکمه)
+        // تابع اصلی اسکن کارت (دقیقاً متناسب با ساختار اصلی کارکرد قبلی)
         async function scanCard() {
             if (!("NDEFReader" in window)) {
                 showModal("خطا", "مرورگر شما از Web NFC پشتیبانی نمی‌کند.", true);
@@ -373,6 +373,7 @@
                 await ndef.scan();
                 
                 ndef.onreading = event => {
+                    showLoading(false);
                     currentCardUID = event.serialNumber;
                     checkCardStatus(currentCardUID);
                 };
@@ -382,7 +383,7 @@
             }
         }
 
-        // استعلام وضعیت کارت از گوگل‌اسکریپت
+        // استعلام وضعیت کارت از گوگل‌اسکریپت (enroll)
         function checkCardStatus(uid) {
             showLoading(true, "در حال بررسی وضعیت کارت...");
             fetch(API_URL, {
