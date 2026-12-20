@@ -793,7 +793,6 @@
         if (res.status === "success") {
           const cardStatus = (res.data.status || "Active").trim();
 
-          // بررسی وضعیت کارت (اگر غیرفعال یا خالی/Inactive باشد)
           if (cardStatus.toLowerCase() !== "active") {
             activeCard.uid = uid;
             activeCard.name = res.data.name || "کارت مسدود شده";
@@ -821,6 +820,7 @@
       }
     }
 
+    // تابع اسکن NFC اصلاح‌شده برای رعایت قوانین امنیتی مرورگر (User Gesture)
     async function triggerNfcOrPrompt() {
       if (!("NDEFReader" in window)) {
         const promptUid = prompt("دستگاه شما سخت‌افزار اسکنر NFC ندارد.\nلطفاً شناسه کارت را دستی وارد کنید:");
@@ -835,7 +835,9 @@
 
       try {
         const ndef = new NDEFReader();
+        // اجرای مستقیم اسکن در پشته کلیک کاربر برای دریافت مجوز
         await ndef.scan();
+        
         btn.classList.add("scanning");
         statusText.textContent = "کارت را نزدیک پشت گوشی نگه دارید...";
         showToast("NFC فعال شد. منتظر تماس کارت...", "info");
@@ -844,6 +846,7 @@
           const serialNumber = event.serialNumber;
           statusText.textContent = "کارت خوانده شد!";
           queryCard(serialNumber);
+          
           setTimeout(() => {
             btn.classList.remove("scanning");
             statusText.textContent = "اسکن کارت مهمان (NFC)";
@@ -852,6 +855,8 @@
 
         ndef.onreadingerror = () => {
           showToast("خطا در خواندن کارت NFC.", "error");
+          btn.classList.remove("scanning");
+          statusText.textContent = "اسکن کارت مهمان (NFC)";
         };
 
       } catch (error) {
@@ -884,7 +889,6 @@
         return;
       }
 
-      // اگر کارت غیرفعال باشد اجازه شارژ داده نمی‌شود
       if (activeCard.status && activeCard.status.toLowerCase() !== "active") {
         showToast("خطا: امکان شارژ کارت غیرفعال وجود ندارد.", "error");
         showInactiveCardModal();
@@ -931,25 +935,4 @@
           updateCardDisplay();
 
           if (isFirstRegistration) {
-            showInitialRegisterModal(activeCard.name);
-          } else {
-            showRechargeSuccessModal(amount);
-          }
-
-        } else {
-          showToast(res.message || "خطا در انجام شارژ", "error");
-        }
-      } catch (err) {
-        showToast("خطا در برقراری ارتباط: " + err.message, "error");
-      } finally {
-        isRecharging = false;
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.style.opacity = "1";
-        }
-      }
-    }
-
-    async function purchaseItem(productId, productName, price) {
-      if (!activeCard.uid) {
-        showToast("ابتدا کارت مهمان را اسکن کنید.", "err
+            showInitialRegisterModal(active
