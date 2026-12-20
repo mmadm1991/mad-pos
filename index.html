@@ -640,6 +640,19 @@
     </div>
   </div>
 
+  <!-- پاپ‌آپ ۵: اخطار کارت غیرفعال / مسدود یا سوخته -->
+  <div id="inactiveCardModal" class="order-modal-backdrop" onclick="closeModalOnBackdrop(event, 'inactiveCardModal')">
+    <div class="order-modal-card danger-modal" onclick="event.stopPropagation()">
+      <div class="order-modal-icon danger-icon">🚫</div>
+      <h3 class="order-modal-title">کارت غیرفعال یا مسدود است</h3>
+      <div class="order-modal-item">کارت فاقد اعتبار</div>
+      <p class="order-modal-desc">
+        این کارت به دلیل مفقودی یا درخواست پذیرش غیرفعال (Inactive) گردیده‌ است و دیگر قابل استفاده نمی‌باشد. ✦
+      </p>
+      <button class="order-modal-btn danger-btn" onclick="hideSpecificModal('inactiveCardModal')">متوجه شدم</button>
+    </div>
+  </div>
+
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxhSd173cm4GPkkfENiXwtxEMAf49WEjEYj5Y-mEfhrzFTQgd38ufK2yHW9NimonhSang/exec";
 
@@ -647,11 +660,12 @@
       uid: "",
       name: "",
       phone: "",
-      balance: 0
+      balance: 0,
+      status: "Active"
     };
 
     let modalTimer = null;
-    let isRecharging = false; // پرچم جلوگیری از کلیک مکرر دکمه شارژ
+    let isRecharging = false;
 
     function openModalWithAutoClose(modalId) {
       if (modalTimer) clearTimeout(modalTimer);
@@ -676,28 +690,24 @@
       }
     }
 
-    // پاپ‌آپ سفارش موفق
     function showOrderModal(productName) {
       const nameElem = document.getElementById("modalProductName");
       if (nameElem) nameElem.textContent = productName;
       openModalWithAutoClose("orderSuccessModal");
     }
 
-    // پاپ‌آپ ثبت اولیه مشخصات
     function showInitialRegisterModal(guestName) {
       const nameElem = document.getElementById("registerModalGuestName");
       if (nameElem) nameElem.textContent = guestName || "مهمان گرامی";
       openModalWithAutoClose("initialRegisterModal");
     }
 
-    // پاپ‌آپ شارژ مجدد
     function showRechargeSuccessModal(amount) {
       const amountElem = document.getElementById("rechargeModalAmount");
       if (amountElem) amountElem.textContent = Number(amount).toLocaleString("fa-IR") + " تومان";
       openModalWithAutoClose("rechargeSuccessModal");
     }
 
-    // پاپ‌آپ اعتبار ناکافی
     function showInsufficientBalanceModal(productName, price, balance) {
       const itemElem = document.getElementById("insufficientItemText");
       const descElem = document.getElementById("insufficientBalanceDesc");
@@ -706,6 +716,10 @@
         descElem.innerHTML = `موجودی فعلی کارت شما: <b>${Number(balance).toLocaleString("fa-IR")} تومان</b> است.<br>لطفاً جهت ثبت سفارش، کارت خود را شارژ فرمایید. ✦`;
       }
       openModalWithAutoClose("insufficientBalanceModal");
+    }
+
+    function showInactiveCardModal() {
+      openModalWithAutoClose("inactiveCardModal");
     }
 
     function showToast(message, type = "info") {
@@ -753,10 +767,26 @@
 
         const res = await response.json();
         if (res.status === "success") {
+          const cardStatus = (res.data.status || "Active").trim();
+
+          // بررسی وضعیت کارت (اگر غیرفعال یا خالی/Inactive باشد)
+          if (cardStatus.toLowerCase() !== "active") {
+            activeCard.uid = uid;
+            activeCard.name = res.data.name || "کارت مسدود شده";
+            activeCard.phone = res.data.phone || "";
+            activeCard.balance = 0;
+            activeCard.status = "Inactive";
+            updateCardDisplay();
+            showToast("این کارت غیرفعال (مسدود) شده است!", "error");
+            showInactiveCardModal();
+            return;
+          }
+
           activeCard.uid = res.data.uid;
           activeCard.name = res.data.name;
           activeCard.phone = res.data.phone || "";
           activeCard.balance = res.data.balance;
+          activeCard.status = "Active";
           updateCardDisplay();
           showToast(`کارت شناسایی شد: ${activeCard.name}`, "success");
         } else {
@@ -817,7 +847,7 @@
     }
 
     async function submitRecharge() {
-      if (isRecharging) return; // جلوگیری کامل از کلیک چندباره همزمان
+      if (isRecharging) return;
 
       const uid = activeCard.uid || document.getElementById("manualUidInput").value.trim();
       const name = document.getElementById("guestNameInput").value.trim();
@@ -830,21 +860,26 @@
         return;
       }
 
+      // اگر کارت غیرفعال باشد اجازه شارژ داده نمی‌شود
+      if (activeCard.status && activeCard.status.toLowerCase() !== "active") {
+        showToast("خطا: امکان شارژ کارت غیرفعال وجود ندارد.", "error");
+        showInactiveCardModal();
+        return;
+      }
+
       if (isNaN(amount) || amount <= 0) {
         showToast("لطفاً مبلغ شارژ معتبری وارد نمایید.", "error");
         return;
       }
 
-      // ۱. قفل کردن دکمه و خالی کردن فوری باکس مبلغ
       isRecharging = true;
       const submitBtn = document.getElementById("btnSubmitRecharge");
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.style.opacity = "0.5";
       }
-      amountInput.value = ""; // کادر بلافاصله خالی می‌شود تا کلیک تصادفی بعدی بدون مبلغ باشد
+      amountInput.value = "";
 
-      // تشخیص اینکه آیا این کارت برای اولین بار ثبت می‌شود یا شارژ مجدد است
       const isFirstRegistration = (!activeCard.name || activeCard.name === "مهمان تشریفات ماد");
 
       showToast("در حال ثبت اطلاعات در شیت Members و Recharges...", "info");
@@ -868,9 +903,9 @@
           activeCard.name = res.data.name;
           activeCard.phone = res.data.phone || phone;
           activeCard.balance = res.data.newBalance;
+          activeCard.status = "Active";
           updateCardDisplay();
 
-          // نمایش پاپ‌آپ متناسب با حالت ثبت اولیه یا شارژ مجدد
           if (isFirstRegistration) {
             showInitialRegisterModal(activeCard.name);
           } else {
@@ -883,7 +918,6 @@
       } catch (err) {
         showToast("خطا در برقراری ارتباط: " + err.message, "error");
       } finally {
-        // بازگرداندن دکمه به حالت فعال
         isRecharging = false;
         if (submitBtn) {
           submitBtn.disabled = false;
@@ -898,7 +932,13 @@
         return;
       }
 
-      // بررسی کسری یا صفر بودن اعتبار کارت و نمایش پاپ‌آپ اختصاصی
+      // بررسی وضعیت کارت (اگر غیرفعال باشد)
+      if (activeCard.status && activeCard.status.toLowerCase() !== "active") {
+        showToast("کارت مسدود است و امکان خرید ندارد.", "error");
+        showInactiveCardModal();
+        return;
+      }
+
       if (activeCard.balance < price) {
         showToast(`اعتبار ناکافی است! موجودی: ${activeCard.balance.toLocaleString("fa-IR")} تومان`, "error");
         showInsufficientBalanceModal(productName, price, activeCard.balance);
@@ -924,7 +964,6 @@
         if (res.status === "success") {
           activeCard.balance = res.data.newBalance;
           updateCardDisplay();
-          // نمایش پاپ‌آپ لوکس تایید سفارش به مهمان
           showOrderModal(productName);
         } else {
           showToast(res.message || "خطا در ثبت خرید", "error");
