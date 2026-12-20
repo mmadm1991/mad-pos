@@ -139,11 +139,19 @@
             justify-content: center;
         }
 
-        .menu-sticker-img img {
-            width: 36px;
+        /* استایل اختصاصی تایپوگرافی Gin */
+        .gin-typography {
+            font-family: 'Times New Roman', Times, serif, Tahoma;
+            font-size: 1.4rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: var(--gold-primary);
+            text-transform: uppercase;
             height: 36px;
-            object-fit: contain;
-            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
         }
 
         .menu-name {
@@ -281,13 +289,13 @@
             <p>Mad Ceremonies • POS Terminal</p>
         </div>
 
-        <!-- بخش شناسایی و اسکن کارت -->
+        <!-- بخش شناسایی و اسکن کارت (کاملاً استاندارد و دستی) -->
         <div class="scanner-section">
             <button class="btn" onclick="scanCard()">اسکن کارت NFC</button>
             <div id="cardStatus" class="card-info">کارتی اسکن نشده است</div>
         </div>
 
-        <!-- منوی نوشیدنی‌ها (۴ آیتم شامل Gin) -->
+        <!-- منوی نوشیدنی‌ها (۴ آیتم با تایپوگرافی اختصاصی Gin) -->
         <div class="menu-title">منوی بار اختصاصی</div>
         <div class="menu-grid">
             <div class="menu-card" onclick="purchaseItem('1', 'Beer', 300000)">
@@ -305,12 +313,9 @@
                 <div class="menu-name">Cocktail</div>
                 <div class="menu-price">۴۰۰,۰۰۰ ت</div>
             </div>
-            <!-- آیتم Gin با پشتیبانی از تایپوگرافی اختصاصی -->
+            <!-- آیتم Gin با تایپوگرافی کلاسیک و لوکس -->
             <div class="menu-card" onclick="purchaseItem('4', 'Gin', 450000)">
-                <div class="menu-sticker-img">
-                    <img src="gin-logo.png" alt="Gin" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-                    <span style="display:none; font-size: 1.1rem; font-weight: bold; color: var(--gold-primary);">GIN</span>
-                </div>
+                <div class="gin-typography">GIN</div>
                 <div class="menu-name">Gin</div>
                 <div class="menu-price">۴۵۰,۰۰۰ ت</div>
             </div>
@@ -356,7 +361,7 @@
         let currentCardUID = "";
         let isRecharging = false;
 
-        // اسکن کارت NFC
+        // اسکن کارت NFC (فقط با کلیک کاربر روی دکمه)
         async function scanCard() {
             if (!("NDEFReader" in window)) {
                 showModal("خطا", "مرورگر شما از Web NFC پشتیبانی نمی‌کند.", true);
@@ -428,7 +433,6 @@
                     showModal("موفقیت", `سفارش ${productName} با موفقیت ثبت شد.\nموجودی جدید: ${Number(data.newBalance).toLocaleString()} تومان`);
                     document.getElementById("cardStatus").innerText = `متصل | موجودی: ${Number(data.newBalance).toLocaleString()} ت`;
                 } else {
-                    // پاپ‌آپ موجودی ناکافی یا خطاهای دیگر
                     showModal("موجودی ناکافی", data.message || "اعتبار کارت برای خرید این محصول کافی نیست.", true);
                 }
             })
@@ -468,7 +472,7 @@
                 if (data.success) {
                     showModal("موفقیت", `کارت با موفقیت شارژ شد.\nموجودی جدید: ${Number(data.newBalance).toLocaleString()} تومان`);
                     document.getElementById("cardStatus").innerText = `متصل: ${name} | موجودی: ${Number(data.newBalance).toLocaleString()} ت`;
-                    document.getElementById("rechargeAmount").value = ""; // پاک کردن آنی فیلد مبلغ
+                    document.getElementById("rechargeAmount").value = "";
                     document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('active'));
                 } else {
                     showModal("خطا", data.message || "خطا در شارژ کارت.", true);
