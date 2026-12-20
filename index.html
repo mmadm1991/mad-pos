@@ -748,6 +748,7 @@
 
     function showToast(message, type = "info") {
       const toast = document.getElementById("toastMessage");
+      if (!toast) return;
       toast.textContent = message;
       toast.className = `toast-msg ${type}`;
       toast.style.display = "block";
@@ -793,7 +794,6 @@
         if (res.status === "success") {
           const cardStatus = (res.data.status || "Active").trim();
 
-          // بررسی وضعیت کارت (اگر غیرفعال یا خالی/Inactive باشد)
           if (cardStatus.toLowerCase() !== "active") {
             activeCard.uid = uid;
             activeCard.name = res.data.name || "کارت مسدود شده";
@@ -822,16 +822,17 @@
     }
 
     async function triggerNfcOrPrompt() {
+      const btn = document.getElementById("btnNfcScan");
+      const statusText = document.getElementById("nfcStatusText");
+
       if (!("NDEFReader" in window)) {
+        showToast("مرورگر شما از Web NFC پشتیبانی نمی‌کند.", "error");
         const promptUid = prompt("دستگاه شما سخت‌افزار اسکنر NFC ندارد.\nلطفاً شناسه کارت را دستی وارد کنید:");
         if (promptUid && promptUid.trim() !== "") {
           queryCard(promptUid.trim());
         }
         return;
       }
-
-      const btn = document.getElementById("btnNfcScan");
-      const statusText = document.getElementById("nfcStatusText");
 
       try {
         const ndef = new NDEFReader();
@@ -852,6 +853,8 @@
 
         ndef.onreadingerror = () => {
           showToast("خطا در خواندن کارت NFC.", "error");
+          btn.classList.remove("scanning");
+          statusText.textContent = "اسکن کارت مهمان (NFC)";
         };
 
       } catch (error) {
@@ -884,7 +887,6 @@
         return;
       }
 
-      // اگر کارت غیرفعال باشد اجازه شارژ داده نمی‌شود
       if (activeCard.status && activeCard.status.toLowerCase() !== "active") {
         showToast("خطا: امکان شارژ کارت غیرفعال وجود ندارد.", "error");
         showInactiveCardModal();
@@ -956,5 +958,43 @@
         return;
       }
 
-      // بررسی وضعیت کارت (اگر غیرفعال باشد)
-      if (activeCard.status && activeCard.st
+      if (activeCard.status && activeCard.status.toLowerCase() !== "active") {
+        showToast("کارت غیرفعال است و امکان خرید وجود ندارد.", "error");
+        showInactiveCardModal();
+        return;
+      }
+
+      if (activeCard.balance < price) {
+        showInsufficientBalanceModal(productName, price, activeCard.balance);
+        return;
+      }
+
+      showToast(`در حال ثبت سفارش ${productName}...`, "info");
+
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "purchase",
+            uid: activeCard.uid,
+            productId: productId,
+            price: price
+          })
+        });
+
+        const res = await response.json();
+        if (res.status === "success") {
+          activeCard.balance = res.data.newBalance;
+          updateCardDisplay();
+          showOrderModal(productName);
+        } else {
+          showToast(res.message || "خطا در ثبت سفارش", "error");
+        }
+      } catch (err) {
+        showToast("خطا در ارتباط با سرور: " + err.message, "error");
+      }
+    }
+  </script>
+</body>
+</html>
