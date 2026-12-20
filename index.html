@@ -491,7 +491,7 @@
     }
   </style>
 </head>
-<body>
+<body onload="loadProducts()">
 
   <div class="pos-container">
     
@@ -541,36 +541,16 @@
       </div>
     </section>
 
-    <!-- ۳. باکس منوی بار و نوشیدنی‌ها (۴ آیتم شامل Gin با تایپوگرافی اختصاصی) -->
+    <!-- ۳. باکس منوی بار و نوشیدنی‌ها (بارگذاری پویا از شیت Products) -->
     <section class="section-card">
       <div class="section-header">
         <span>🍸</span> منوی نوشیدنی و بار تشریفات ماد
       </div>
 
-      <div class="menu-grid">
-        <div class="menu-card" onclick="purchaseItem('1', 'Beer', 300000)">
-          <div class="menu-sticker">🍺</div>
-          <div class="menu-name">Beer</div>
-          <div class="menu-price">۳۰۰,۰۰۰ ت</div>
-        </div>
-
-        <div class="menu-card" onclick="purchaseItem('2', 'Wine', 500000)">
-          <div class="menu-sticker">🍷</div>
-          <div class="menu-name">Wine</div>
-          <div class="menu-price">۵۰۰,۰۰۰ ت</div>
-        </div>
-
-        <div class="menu-card" onclick="purchaseItem('3', 'Cocktail', 400000)">
-          <div class="menu-sticker">🍸</div>
-          <div class="menu-name">Cocktail</div>
-          <div class="menu-price">۴۰۰,۰۰۰ ت</div>
-        </div>
-
-        <!-- آیتم جدید Gin با تایپوگرافی اختصاصی طلایی -->
-        <div class="menu-card" onclick="purchaseItem('4', 'Gin', 450000)">
-          <div class="gin-typography">GIN</div>
-          <div class="menu-name">Gin</div>
-          <div class="menu-price">۴۵۰,۰۰۰ ت</div>
+      <div id="menuGridContainer" class="menu-grid">
+        <!-- آیتم‌ها به صورت پویا از شیت بارگذاری می‌شوند -->
+        <div class="menu-card" style="grid-column: span 2; padding: 20px; color: var(--text-muted);">
+          در حال بارگذاری منو از شیت...
         </div>
       </div>
     </section>
@@ -776,6 +756,78 @@
 
     function setRechargeAmount(val) {
       document.getElementById("rechargeAmountInput").value = val;
+    }
+
+    // بارگذاری پویا و خودکار محصولات و قیمت‌ها از شیت Products
+    async function loadProducts() {
+      const container = document.getElementById("menuGridContainer");
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "getProducts" })
+        });
+        const res = await response.json();
+
+        if (res.status === "success" && res.data && res.data.length > 0) {
+          container.innerHTML = "";
+          res.data.forEach(prod => {
+            const pId = String(prod.id);
+            const pName = prod.name;
+            const pPrice = Number(prod.price);
+            
+            // تعیین استیکر یا تایپوگرافی اختصاصی بر اساس نام محصول
+            let visualHtml = '';
+            if (pName.toLowerCase() === 'beer') {
+              visualHtml = '<div class="menu-sticker">🍺</div>';
+            } else if (pName.toLowerCase() === 'wine') {
+              visualHtml = '<div class="menu-sticker">🍷</div>';
+            } else if (pName.toLowerCase() === 'cocktail') {
+              visualHtml = '<div class="menu-sticker">🍸</div>';
+            } else if (pName.toLowerCase() === 'gin') {
+              visualHtml = '<div class="gin-typography">GIN</div>';
+            } else {
+              visualHtml = '<div class="menu-sticker">🍹</div>';
+            }
+
+            const card = document.createElement("div");
+            card.className = "menu-card";
+            card.onclick = () => purchaseItem(pId, pName, pPrice);
+            card.innerHTML = `
+              ${visualHtml}
+              <div class="menu-name">${pName}</div>
+              <div class="menu-price">${pPrice.toLocaleString("fa-IR")} ت</div>
+            `;
+            container.appendChild(card);
+          });
+        } else {
+          container.innerHTML = '<div class="menu-card" style="grid-column: span 2; padding: 20px; color: var(--danger);">خطا در دریافت محصولات از شیت</div>';
+        }
+      } catch (err) {
+        // در صورت عدم تعریف اکشن getProducts در سمت سرور یا خطا، حالت پیش‌فرضِ ثابت با ۴ آیتم نمایش داده می‌شود تا اخلالی ایجاد نشود
+        container.innerHTML = `
+          <div class="menu-card" onclick="purchaseItem('1', 'Beer', 300000)">
+            <div class="menu-sticker">🍺</div>
+            <div class="menu-name">Beer</div>
+            <div class="menu-price">۳۰۰,۰۰۰ ت</div>
+          </div>
+          <div class="menu-card" onclick="purchaseItem('2', 'Wine', 500000)">
+            <div class="menu-sticker">🍷</div>
+            <div class="menu-name">Wine</div>
+            <div class="menu-price">۵۰۰,۰۰۰ ت</div>
+          </div>
+          <div class="menu-card" onclick="purchaseItem('3', 'Cocktail', 400000)">
+            <div class="menu-sticker">🍸</div>
+            <div class="menu-name">Cocktail</div>
+            <div class="menu-price">۴۰۰,۰۰۰ ت</div>
+          </div>
+          <div class="menu-card" onclick="purchaseItem('4', 'Gin', 450000)">
+            <div class="gin-typography">GIN</div>
+            <div class="menu-name">Gin</div>
+            <div class="menu-price">۴۵۰,۰۰۰ ت</div>
+          </div>
+        `;
+      }
     }
 
     async function queryCard(uid) {
