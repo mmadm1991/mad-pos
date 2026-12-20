@@ -133,6 +133,17 @@
         .menu-sticker {
             font-size: 1.6rem;
             margin-bottom: 5px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .menu-sticker-img img {
+            width: 36px;
+            height: 36px;
+            object-fit: contain;
+            margin-bottom: 5px;
         }
 
         .menu-name {
@@ -276,7 +287,7 @@
             <div id="cardStatus" class="card-info">کارتی اسکن نشده است</div>
         </div>
 
-        <!-- منوی نوشیدنی‌ها (۴ آیتم شامل Gin جدید) -->
+        <!-- منوی نوشیدنی‌ها (۴ آیتم شامل Gin) -->
         <div class="menu-title">منوی بار اختصاصی</div>
         <div class="menu-grid">
             <div class="menu-card" onclick="purchaseItem('1', 'Beer', 300000)">
@@ -294,9 +305,12 @@
                 <div class="menu-name">Cocktail</div>
                 <div class="menu-price">۴۰۰,۰۰۰ ت</div>
             </div>
-            <!-- آیتم جدید Gin با استیکر و پالت رنگی هماهنگ -->
+            <!-- آیتم Gin با پشتیبانی از تایپوگرافی اختصاصی -->
             <div class="menu-card" onclick="purchaseItem('4', 'Gin', 450000)">
-                <div class="menu-sticker">🥃</div>
+                <div class="menu-sticker-img">
+                    <img src="gin-logo.png" alt="Gin" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <span style="display:none; font-size: 1.1rem; font-weight: bold; color: var(--gold-primary);">GIN</span>
+                </div>
                 <div class="menu-name">Gin</div>
                 <div class="menu-price">۴۵۰,۰۰۰ ت</div>
             </div>
@@ -342,8 +356,158 @@
         let currentCardUID = "";
         let isRecharging = false;
 
-        // اسکن کارت NFC با پشتیبانی NDEFReader
-        async stac function scanCard() { ... } // (متدهای کامل وب‌اپلیکیشن متصل به Google Sheets)
-        // بقیه توابع اصلی پردازش خرید، شارژ و مدیریت پاپ‌آپ‌ها کاملاً حفظ شده‌اند.
+        // اسکن کارت NFC
+        async function scanCard() {
+            if (!("NDEFReader" in window)) {
+                showModal("خطا", "مرورگر شما از Web NFC پشتیبانی نمی‌کند.", true);
+                return;
+            }
+            try {
+                const ndef = new NDEFReader();
+                showLoading(true, "لطفاً کارت را به پشت دستگاه نزدیک کنید...");
+                await ndef.scan();
+                
+                ndef.onreading = event => {
+                    currentCardUID = event.serialNumber;
+                    checkCardStatus(currentCardUID);
+                };
+            } catch (error) {
+                showLoading(false);
+                showModal("خطا در اسکن", "امکان خواندن کارت وجود ندارد: " + error, true);
+            }
+        }
+
+        // استعلام وضعیت کارت از گوگل‌اسکریپت
+        function checkCardStatus(uid) {
+            showLoading(true, "در حال بررسی وضعیت کارت...");
+            fetch(API_URL, {
+                method: "POST",
+                body: JSON.stringify({ action: "enroll", cardUid: uid })
+            })
+            .then(res => res.json())
+            .then(data => {
+                showLoading(false);
+                if (data.status === "Inactive") {
+                    showModal("اخطار", "این کارت غیرفعال (مسدود) شده است. لطفاً به مدیر سیستم مراجعه کنید.", true);
+                    document.getElementById("cardStatus").innerText = "کارت غیرفعال است (Inactive)";
+                    document.getElementById("cardStatus").style.color = "var(--danger)";
+                    currentCardUID = "";
+                    return;
+                }
+                if (data.success) {
+                    document.getElementById("cardStatus").innerText = `متصل: ${data.name} | موجودی: ${Number(data.balance).toLocaleString()} ت`;
+                    document.getElementById("cardStatus").style.color = "var(--success)";
+                    if(data.name) document.getElementById("guestName").value = data.name;
+                    if(data.phone) document.getElementById("guestPhone").value = data.phone;
+                } else {
+                    document.getElementById("cardStatus").innerText = `کارت جدید (UID: ${uid})`;
+                    document.getElementById("cardStatus").style.color = "var(--gold-light)";
+                }
+            })
+            .catch(err => {
+                showLoading(false);
+                showModal("خطا", "خطا در ارتباط با سرور.", true);
+            });
+        }
+
+        // خرید محصول
+        function purchaseItem(productId, productName, price) {
+            if (!currentCardUID) {
+                showModal("اخطار", "ابتدا باید کارت را اسکن کنید.", true);
+                return;
+            }
+            showLoading(true, `در حال ثبت سفارش ${productName}...`);
+            fetch(API_URL, {
+                method: "POST",
+                body: JSON.stringify({ action: "purchase", cardUid: currentCardUID, productId: productId, price: price })
+            })
+            .then(res => res.json())
+            .then(data => {
+                showLoading(false);
+                if (data.success) {
+                    showModal("موفقیت", `سفارش ${productName} با موفقیت ثبت شد.\nموجودی جدید: ${Number(data.newBalance).toLocaleString()} تومان`);
+                    document.getElementById("cardStatus").innerText = `متصل | موجودی: ${Number(data.newBalance).toLocaleString()} ت`;
+                } else {
+                    // پاپ‌آپ موجودی ناکافی یا خطاهای دیگر
+                    showModal("موجودی ناکافی", data.message || "اعتبار کارت برای خرید این محصول کافی نیست.", true);
+                }
+            })
+            .catch(err => {
+                showLoading(false);
+                showModal("خطا", "خطا در ثبت خرید.", true);
+            });
+        }
+
+        // شارژ کارت
+        function rechargeCard() {
+            if (isRecharging) return;
+            if (!currentCardUID) {
+                showModal("اخطار", "ابتدا کارت را اسکن کنید.", true);
+                return;
+            }
+            const name = document.getElementById("guestName").value.trim();
+            const phone = document.getElementById("guestPhone").value.trim();
+            const amount = document.getElementById("rechargeAmount").value;
+
+            if (!name || !phone || !amount) {
+                showModal("اخطار", "لطفاً نام، شماره همراه و مبلغ شارژ را کامل وارد کنید.", true);
+                return;
+            }
+
+            isRecharging = true;
+            showLoading(true, "در حال ثبت نام و شارژ کارت...");
+
+            fetch(API_URL, {
+                method: "POST",
+                body: JSON.stringify({ action: "recharge", cardUid: currentCardUID, name: name, phone: phone, amount: Number(amount) })
+            })
+            .then(res => res.json())
+            .then(data => {
+                isRecharging = false;
+                showLoading(false);
+                if (data.success) {
+                    showModal("موفقیت", `کارت با موفقیت شارژ شد.\nموجودی جدید: ${Number(data.newBalance).toLocaleString()} تومان`);
+                    document.getElementById("cardStatus").innerText = `متصل: ${name} | موجودی: ${Number(data.newBalance).toLocaleString()} ت`;
+                    document.getElementById("rechargeAmount").value = ""; // پاک کردن آنی فیلد مبلغ
+                    document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('active'));
+                } else {
+                    showModal("خطا", data.message || "خطا در شارژ کارت.", true);
+                }
+            })
+            .catch(err => {
+                isRecharging = false;
+                showLoading(false);
+                showModal("خطا", "خطا در ارتباط با سرور.", true);
+            });
+        }
+
+        function setRecharge(val, element) {
+            document.getElementById("rechargeAmount").value = val;
+            document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        function showModal(title, message, isDanger = false) {
+            document.getElementById("modalTitle").innerText = title;
+            document.getElementById("modalMessage").innerText = message;
+            const box = document.getElementById("modalContentBox");
+            if (isDanger) {
+                box.classList.add("danger");
+            } else {
+                box.classList.remove("danger");
+            }
+            document.getElementById("alertModal").style.display = "flex";
+        }
+
+        function closeModal() {
+            document.getElementById("alertModal").style.display = "none";
+        }
+
+        function showLoading(show, text = "در حال پردازش...") {
+            const el = document.getElementById("loadingText");
+            el.innerText = text;
+            el.style.display = show ? "block" : "none";
+        }
     </script>
 </body>
+</html>
